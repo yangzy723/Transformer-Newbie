@@ -1,20 +1,10 @@
-"""前15页：保留关键计算，合并重复解释和外围铺垫。"""
+"""Block、LayerNorm 与 FFN 的数值页面。"""
 from layout import *
 
 
 def draw(c,item,r):
     k=item['kind']
-    if k=='opening':
-        label(c,.86,2.05,11.50,'已有上下文：我  /  喜欢  /  喝',size=24)
-        for x,title,detail,col,fill in [(.87,'更新每个位置的表示','Attention → FFN → 后续层',BLUE,PALE),(4.97,'算出词表概率','向量 → 分数 → 概率',TEAL,MINT),(9.07,'选出一个 ID','解码选择 → 追加到上下文',ORANGE,SAND)]:
-            node(c,x,2.82,3.37,1.10,title,detail,fill,col,size=23 if x<9 else 22)
-        arrow(c,4.41,3.37,4.79,3.37);arrow(c,8.51,3.37,8.89,3.37,TEAL)
-        rowtable(c,.87,4.65,11.57,['计算对象','向量','词表分数','概率','token ID'],[
-            ['大小','D 个特征','V 个分数','V 个概率值','1 个整数'],
-            ['含义','内部表示','候选相对得分','总和为 1','词表地址'],
-        ],widths=[.15,.22,.23,.25,.15],row_h=.62,size=21)
-        note(c,.90,6.34,11.35,'D 表示模型宽度，V 表示词表大小；生成时使用最后一个位置的最终表示。',20)
-    elif k=='block':
+    if k=='block':
         specs=[(.85,1.0,'x','输入'),(2.55,1.75,'Norm₁','按 D 维'),(5.03,3.20,'Causal Attention','Q/K + RoPE、Mask'),(8.97,1.60,'+ x','得到 h'),(11.27,1.05,'h','')]
         for x,w,title,sub in specs:node(c,x,2.73,w,.94,title,sub,size=20)
         for a,b in [(2.01,2.36),(4.47,4.84),(8.40,8.78),(10.74,11.08)]:arrow(c,a,3.20,b,3.20)
@@ -24,20 +14,7 @@ def draw(c,item,r):
         for a,b in [(8.78,8.42),(4.84,4.47),(2.36,2.02)]:arrow(c,a,5.11,b,5.11)
         c.path([(11.79,4.06),(3.43,4.06),(3.43,4.48)],color=MUTED,width=1.5)
         eq(c,r'h=x+\operatorname{Attention}(\operatorname{Norm}_1(x)),\qquad y=h+\operatorname{FFN}(\operatorname{Norm}_2(h))',x=.85,y=5.95,w=11.45,h=.47,size=24)
-        note(c,.88,6.35,11.45,'单个位置示例：x=[1,2]，Attention 分支输出 [0.3,-0.2]，相加后 h=[1.3,1.8]。',18)
-    elif k=='heads':
-        label(c,.87,2.06,11.50,'设模型宽度 D=4，头数 H=2，每头宽度 d_h=2；下图为位置 i 的两个头输出。',size=21)
-        node(c,.90,2.95,2.48,.91,'头 1：[1, 2]','读取可见位置后得到',size=22)
-        node(c,.90,4.43,2.48,.91,'头 2：[-1, 3]','独立 Q/K/V 投影',fill=MINT,color=TEAL,size=21)
-        c.path([(3.56,3.40),(3.89,3.40),(3.89,4.13),(4.18,4.13)],color=BLUE,width=2.2)
-        c.path([(3.56,4.88),(3.89,4.88),(3.89,4.13)],color=TEAL,width=2.2,arrow=False)
-        node(c,4.37,3.61,3.17,1.05,'[1, 2, -1, 3]','Concat：沿特征轴拼接',size=25)
-        node(c,8.25,3.61,1.58,1.05,'× W_O','[4,4]',size=22)
-        node(c,10.55,3.61,1.80,1.05,'输出 [D]','本例 D=4',size=22)
-        arrow(c,7.72,4.13,8.06,4.13);arrow(c,10.01,4.13,10.36,4.13)
-        rowtable(c,.90,5.69,11.45,['各头输出拼接','输出投影 W_O','最终形状'],[
-            ['2 + 2 = 4 个特征','学习各头特征的线性组合','每个位置仍为 D=4 维'],
-        ],widths=[.30,.38,.32],row_h=.60,size=20)
+        note(c,.88,6.35,11.45,'x、h、y 均为 [B,T,D]。单位置残差例：[1,2]+[0.3,-0.2]=[1.3,1.8]。',18)
     elif k=='norm':
         eq(c,r'\mu=\frac{1}{D}\sum_jh_j,\quad v=\frac{1}{D}\sum_j(h_j-\mu)^2,\quad u_j=\gamma_j\frac{h_j-\mu}{\sqrt{v+\epsilon}}+\beta_j',y=2.02,h=.66,size=27)
         rowtable(c,.88,3.12,7.25,['计算','h=[1.3,1.8] 的实际结果'],[
@@ -73,7 +50,7 @@ def draw(c,item,r):
             ['a₃','[0,-1]','1×0 + (-2)×(-1) = 2'],
         ],widths=[.14,.24,.62],row_h=.72,size=21)
         node(c,9.04,3.20,3.30,1.22,'[1, -1, -2, 2]','中间向量 a [4]',size=25)
-        para(c,9.10,4.85,3.18,'每个中间分量都是输入分量的线性组合。',21)
+        para(c,9.10,4.85,3.18,'四个分量分别表示\na、−a、b、−b，\n供激活函数分别处理。',21)
         note(c,.92,6.30,11.30,'向量从 2 维扩展为 4 维：同一个位置产生四个中间特征。',21)
     elif k=='relu':
         curve(c,1.33,2.87,5.25,2.77,[('ReLU',lambda x:max(0,x),TEAL)],xlim=(-3,3),ylim=(-1,3))
@@ -119,7 +96,7 @@ def draw(c,item,r):
             [str(x),str(max(0,x)),f'{ge(x):.4f}',f'{si(x):.4f}'] for x in [-1,0,1]
         ],widths=[.13,.25,.31,.31],row_h=.60,size=21)
         note(c,7.09,5.86,5.17,'Φ 为标准正态分布的累积分布函数。',18)
-        note(c,.95,6.39,11.26,'GELU、SiLU 在负半轴也可输出小负值；本课代码使用 nn.GELU()。',18)
+        note(c,.95,6.39,11.26,'ReLU 将负值置零；GELU、SiLU 平滑调节输入，在负半轴也可以输出小负值。',18)
     elif k=='swiglu':
         eq(c,r'\operatorname{SwiGLU}(u)=[\operatorname{SiLU}(uW_g)\odot(uW_v)]W_d',y=1.99,h=.53,size=28)
         node(c,.90,3.44,1.73,.85,'u=[1,-2]',size=22)
@@ -152,17 +129,17 @@ def draw(c,item,r):
         table(c,8.87,4.72,3.47,r['ffn']['w2'],cell_h=.42,size=23)
     elif k=='block_code':
         code(c,[
-            'self.ffn = nn.Sequential(',
-            '    nn.Linear(D, 4 * D), nn.GELU(),',
-            '    nn.Linear(4 * D, D),',
-            ')',
+            'h = [1.3, 1.8]',
+            'u, mean, variance = layer_norm(h)',
+            'expanded = vecmat(u, W1)',
+            'activated = [max(0, a) for a in expanded]',
+            'update = vecmat(activated, W2)',
+            'y = [h[i] + update[i] for i in range(2)]',
             '',
-            'context, weights = self.attention(self.ln1(x))',
-            'h = x + context',
-            'y = h + self.ffn(self.ln2(h))',
+            '# y ≈ [2.29992, 2.79992]',
         ],x=.99,y=2.15,w=8.30,size=19.5,line_h=.40)
-        for y,title,sub,fill,col in [(2.30,'输入 [B,T,D]','模型宽度 D',PALE,BLUE),(3.46,'中间 [B,T,4D]','本例中间宽度 4D',MINT,TEAL),(4.62,'输出 [B,T,D]','形状相同才可相加',PALE,BLUE)]:node(c,9.70,y,2.66,.94,title,sub,fill,col,size=19.5)
-        note(c,.99,5.90,11.20,'公式写 uW；nn.Linear.weight 存为 [out,in]，前向实际计算 u @ weight.T + bias。',20)
-        text(c,.99,6.40,11.20,.34,'本页权重形状：第一层 [4D,D]，第二层 [D,4D]。',19,BLUE,True)
+        for y,title,sub,fill,col in [(2.30,'输入 u [2]','归一化结果',PALE,BLUE),(3.46,'中间特征 [4]','升维后逐元素激活',MINT,TEAL),(4.62,'分支输出 [2]','与原 h 残差相加',PALE,BLUE)]:node(c,9.70,y,2.66,.94,title,sub,fill,col,size=19.5)
+        note(c,.99,5.90,11.20,'vecmat：输入与矩阵各列分别做点积。W1、W2 使用前述手算矩阵，偏置为 0。',20)
+        text(c,.99,6.40,11.20,.34,'PyTorch 对照：Linear(2,4) → ReLU → Linear(4,2)。',19,BLUE,True)
     else:return False
     return True

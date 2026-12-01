@@ -65,23 +65,28 @@ def main():
     close(lesson.layer_norm([2, 2])["output"], [0, 0])
     close(lesson.layer_norm([1, 3], gamma=[2, 3], beta=[4, 5])["output"],
           [4 - 2 / math.sqrt(1 + 1e-5), 5 + 3 / math.sqrt(1 + 1e-5)])
-    close(report["multihead"]["concatenated"], [1, 2, -1, 3])
-    close(report["multihead"]["output"], [0, 5, -1, 3])
-    close(report["lm_head"]["logits"], [1, 2, -1])
+    close(report["multihead"]["z1"], [.8, .3])
+    close(report["multihead"]["z2"], [.8, .9])
+    close(report["multihead"]["concatenated"], [.8, .3, .8, .9])
+    close(report["multihead"]["output"], [1.6, 1.2, .8, .9])
+    close(report["lm_head"]["logits"], [2, 1, 0])
     close(report["lm_head"]["probabilities"],
-          [0.25949646034241913, 0.7053845126982412, 0.03511902695933972])
+          [0.6652409557748218, 0.24472847105479764, 0.09003057317038046])
     assert len(ffn["output"]) == 2 and len(report["lm_head"]["probabilities"]) == 3
     close(lesson.softmax([1001, 1002, 999]), lesson.softmax([1, 2, -1]))
     close(lesson.softmax([10000, 10000]), [0.5, 0.5])
     sampling = report["sampling"]
+    close(sampling["logits"], report["lm_head"]["logits"])
+    close(sampling["base_probabilities"], report["lm_head"]["probabilities"])
     close(lesson.softmax(sampling["logits"]), lesson.BASE_PROBABILITIES)
-    close(sampling["temperatures"][0]["probabilities"], [25 / 38, 9 / 38, 4 / 38])
+    close(sampling["temperatures"][0]["probabilities"],
+          [.8668133321973349, .11731042782619838, .015876239976466765])
     for item in sampling["temperatures"]:
         probabilities = item["probabilities"]
         close(sum(probabilities), 1)
         assert probabilities[0] > probabilities[1] > probabilities[2]
-    assert sampling["temperatures"][0]["probabilities"][0] > 0.5
-    assert sampling["temperatures"][2]["probabilities"][0] < 0.5
+    assert sampling["temperatures"][0]["probabilities"][0] > sampling['base_probabilities'][0]
+    assert sampling["temperatures"][2]["probabilities"][0] < sampling['base_probabilities'][0]
     assert sampling["greedy_index"] == 0
     assert [item["index"] for item in sampling["inverse_cdf"]] == [0, 1, 2]
     assert lesson.inverse_cdf([0.5, 0.3, 0.2], 0) == 0
@@ -96,7 +101,7 @@ def main():
                for p, observed in zip(lesson.BASE_PROBABILITIES, frequency["frequencies"]))
     for key in ["top_k", "top_p", "top_p_boundary_08"]:
         assert sampling[key]["indices"] == [0, 1]
-        close(sampling[key]["probabilities"], [0.625, 0.375, 0])
+        close(sampling[key]["probabilities"], [0.7310585786300049, 0.2689414213699951, 0])
     assert sampling["top_p_boundary"]["indices"] == [0]
     close(sampling["top_p_boundary"]["probabilities"], [1, 0, 0])
     assert lesson.top_p(lesson.softmax(sampling["logits"]), 0.8)["indices"] == [0, 1]
@@ -107,6 +112,15 @@ def main():
     close(lesson.gelu(0), 0)
     close(lesson.silu(-1000), 0)
     close(lesson.silu(1000), 1000)
+    for name, fn in [('ReLU', lesson.relu), ('GELU', lesson.gelu), ('SiLU', lesson.silu)]:
+        for x in [-2., -1., 1., 2.]:
+            eps = 1e-5
+            numerical = (fn(x+eps)-fn(x-eps))/(2*eps)
+            assert math.isclose(numerical, lesson.activation_derivative(name,x), abs_tol=1e-8)
+    for item in report['activation_effects']:
+        assert len(item['output']) == 2
+    close(report['activation_effects'][1]['output'], [.6826894921370859, 1.9089994722072832])
+    close(report['activation_effects'][2]['output'], [.4621171572600098, 1.5231883119115297])
     swiglu = report["swiglu"]
     close(swiglu["gate_projection"], [1, -2])
     close(swiglu["value_projection"], [1, -1])

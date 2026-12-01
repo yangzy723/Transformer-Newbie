@@ -1,50 +1,54 @@
-# 第四课：FFN、激活函数与采样
+# 第四课：Transformer Block 与输出采样
 
-**28 页课件，约 60 分钟。** 本课承接第三课的 Attention，讲解三个问题：FFN 如何变换每个位置的向量，激活函数为什么不可省略，以及模型如何从词表分数中选出下一个 token。
+**30 页，60 分钟。** 从文本生成模型的完整数据流开始，讲解 Norm、多头注意力、FFN 和激活函数的作用，再计算 LM Head、Softmax 与不同解码方法。
 
-| 材料 | 用途 |
+| 材料 | 内容 |
 |---|---|
-| [PPT](class4_ffn_activation_sampling.pptx) / [PDF](class4_ffn_activation_sampling.pdf) | 结构图、逐步算例、激活曲线、概率图与代码；PPT 含讲者备注 |
-| [整套预览](assets/slides_preview.jpg) | 浏览整套页面与内容顺序 |
-| [逐页教案](teacher_guide.md) | 每页的讲解、提问与易错点 |
-| [课堂 Notebook](demo.ipynb) | 18 个代码单元，含中间结果与数值核对；核心计算使用标准库 |
-| [PPT 全文](slides.md) / [结构化内容](slides.json) | 检索、修改和重建 |
-| [计算脚本](code/lesson.py) / [完整精度报告](assets/lesson_report.json) | 每个数值算例的可复核来源 |
+| [PPT](class4_ffn_activation_sampling.pptx) / [PDF](class4_ffn_activation_sampling.pdf) | 数据流、结构图、数值对照、矩阵手算、激活曲线与代码 |
+| [逐页教案](teacher_guide.md) | 每页的时间、定义、算例条件和讲解要点 |
+| [Notebook](demo.ipynb) | 20 个已执行代码单元，含标准库计算和 PyTorch 核对 |
+| [知识与代码对照](knowledge_code_map.md) | 页码与 Notebook 代码单元对应关系 |
+| [文字稿](slides.md) / [内容源](slides.json) | 页面正文与公式 |
+| [计算脚本](code/lesson.py) / [完整精度报告](assets/lesson_report.json) | 课件数值的来源 |
+| [整套预览](assets/slides_preview.jpg) | 30 页缩略图 |
 
-## 课程内容
+## 内容顺序
 
 | 页码 | 内容 |
 |---|---|
-| 1–4 | 模型数据流、Pre-Norm Block、多头汇合、LayerNorm 的统计轴 |
-| 5–10 | FFN 结构与权重，依次手算升维、ReLU 和下投影，再验证逐位置共享 |
-| 11–15 | 无激活的代数合并，GELU/SiLU 与 SwiGLU，实际接回残差并对照代码 |
-| 16–23 | LM Head、稳定 Softmax、贪心与抽样、频数、温度、top-k、top-p 和解码实现 |
-| 24–28 | 自回归循环、训练与生成的区别、对照实验与综合练习 |
+| 1–2 | 完整生成数据流；Pre-Norm Block 的两个子层与残差 |
+| 3–4 | Norm 的作用；尺度对照与 LayerNorm 的逐项计算 |
+| 5–6 | 多头的作用；不同读取权重、拼接与输出投影 |
+| 7–9 | FFN 的作用、结构，以及无激活时两层仿射变换的合并 |
+| 10–14 | 同一组权重下，升维、ReLU、下投影与有无激活的数值对照 |
+| 15–17 | ReLU、GELU、SiLU 的行为与局部导数；SwiGLU 门控结构 |
+| 18–20 | 逐位置参数共享、残差相加、与手算一致的代码 |
+| 21–22 | 最后位置表示经过 LM Head 得到 logits，再由 Softmax 得到概率 |
+| 23–28 | 贪心、概率抽样、温度、Top-k、Top-p、组合解码和自回归循环 |
+| 29–30 | 训练与生成的区别；各模块输入、输出和作用 |
 
-FFN 的升维、ReLU 和下投影分别展开计算。PPT 展示矩阵、运算与结果，Notebook 按相同顺序执行，并补充改变输入、激活和解码参数的对照实验。
+## 算例约定
 
-## 算例与参数
+- 模型总览采用用于文本生成的 decoder-only、Pre-Norm 结构。RoPE 位于各层 Q/K 投影之后。
+- 多头示例采用 D=4、H=2。同一位置的两个头按不同权重汇总，得到 `[0.8,0.3]` 与 `[0.8,0.9]`，拼接后经过输出投影。
+- FFN 手算采用 D=2、d_ff=4、零偏置。输入 `[1,-2]` 经 ReLU FFN 得到 `[1,2]`；相同权重用于激活函数对照和残差计算。
+- 输出层给定最终表示 `g=[1,2]`，得到三候选词表“牛奶／茶／水”的分数 `[2,1,0]`，概率约为 `[0.6652,0.2447,0.0900]`。后续全部采样页沿用这一组分数。
+- 页面小数用于阅读，代码与报告保留完整精度。生成循环的 Notebook 单元使用给定分数表验证回调、追加与 EOS 接口。
 
-1. **残差计算**：沿用第三课的 `h=[1.3,1.8]`。第 14 页使用本课的 FFN 参数，计算 `Norm(h)`、分支输出和残差结果；第三课的 `[-0.1,0.4]` 是当时为演示加法而给定的更新。
-2. **FFN 计算**：给定输入 `[1,-2]` 及两个矩阵，依次得到四维中间特征、ReLU 结果和二维输出 `[1,2]`。多头汇合与 SwiGLU 各有独立的小型参数例。
-3. **输出与采样**：LM Head 使用给定表示 `[1,2]`，得到词表分数 `[1,2,-1]`。解码实验则使用固定概率 `[.5,.3,.2]`，便于比较温度、top-k 和 top-p。
+## 运行
 
-上述小矩阵由课程设定。输出实验使用三项词表“牛奶／茶／水”，局部 ID 为 0、1、2；自回归列表演示另列出完整词表。Notebook 在各节给出所用输入与参数。
-
-## 运行与验证
-
-核心计算无第三方依赖，安装 Python 即可运行：
+核心计算使用 Python 标准库：
 
 ```bash
 python3 class4/code/lesson.py
 python3 class4/tools/check_experiments.py
 ```
 
-Notebook 的最后一个代码单元使用 PyTorch 核对权重转置与 LayerNorm。未安装 PyTorch 时，该单元会跳过核对。
+Notebook 最后一个单元用 PyTorch 对同参数 ReLU FFN 和 LayerNorm 作数值核对。未安装 torch 时跳过该单元，其余实验照常执行。
 
-## 重建课件
+## 重建
 
-复用已有第二、三课的字体测量、原生图形与矢量 PDF 工具，请保留完整仓库。制作工具环境同第三课：
+制作工具复用第二、三课的字体测量、原生图形和矢量 PDF 导出，需保留完整仓库。
 
 ```bash
 python -m pip install -r class4/requirements-tools.txt
@@ -53,8 +57,6 @@ python class4/tools/execute_notebook.py
 python class4/tools/check_materials.py
 ```
 
-预览指定页面可执行 `python class4/tools/build_materials.py --pages 7,8,9`，生成带 `_preview` 后缀的临时课件。完整重建会更新 Notebook 模板，之后需重新执行以保存输出。
+`--slides-only` 重建课件和文档并保留 Notebook；`--pages 3,5` 只生成指定页面的临时校样。完整构建会生成 Notebook 模板，随后执行以保存实际输出。
 
-结构、矩阵、表格、曲线和连接线使用 PPT 原生对象，数学公式使用透明图像。
-
-完整预览与布局报告在 `outputs/`，由本目录 `.gitignore` 排除。最终 PPT、PDF 与页面预览保存在本目录和 `assets/`。
+布局入口为 `tools/concept_pages.py`、`tools/ffn_pages.py` 和 `tools/output_pages.py`。结构、表格、曲线和箭头为原生 PPT 对象，公式使用透明图像。逐页校样和布局报告保存在忽略版本控制的 `outputs/`。

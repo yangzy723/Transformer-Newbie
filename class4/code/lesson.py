@@ -1,7 +1,7 @@
 """第四课的可复算数值：行向量 FFN、输出概率与解码，全部仅用标准库。
 
 矩阵约定为 ``行向量 x @ W``，W 的形状是 [输入维度, 输出维度]。
-各段玩具参数独立设置；FFN 的输出是向量更新量，绝不是词表概率。
+各模块使用给定矩阵；FFN 输出是向量更新量，输出端统一使用 logits=[2,1,0]。
 """
 
 import argparse
@@ -15,8 +15,9 @@ FFN_INPUT = [1.0, -2.0]
 FFN_BATCH = [[1.0, -2.0], [-1.0, 2.0], [0.5, 0.25]]
 FFN_W1 = [[1.0, -1.0, 0.0, 0.0], [0.0, 0.0, 1.0, -1.0]]
 FFN_W2 = [[1.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.0, 1.0]]
-MULTIHEAD_Z1 = [1.0, 2.0]
-MULTIHEAD_Z2 = [-1.0, 3.0]
+MULTIHEAD_VALUES = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+MULTIHEAD_A1 = [0.7, 0.2, 0.1]
+MULTIHEAD_A2 = [0.1, 0.2, 0.7]
 MULTIHEAD_WO = [
     [1.0, 0.0, 0.0, 0.0],
     [0.0, 1.0, 0.0, 0.0],
@@ -24,8 +25,8 @@ MULTIHEAD_WO = [
     [0.0, 1.0, 0.0, 1.0],
 ]
 LM_G = [1.0, 2.0]
-LM_U = [[1.0, 0.0, -1.0], [0.0, 1.0, 0.0]]
-BASE_PROBABILITIES = [0.5, 0.3, 0.2]
+LM_U = [[0.0, 1.0, -2.0], [1.0, 0.0, 1.0]]
+BASE_LOGITS = [2.0, 1.0, 0.0]
 TEMPERATURES = [0.5, 1.0, 2.0]
 TOKENS = ["牛奶", "茶", "水"]
 IDENTITY_2 = [[1.0, 0.0], [0.0, 1.0]]
@@ -140,6 +141,23 @@ def softmax(logits, temperature=1.0):
     return [weight / total for weight in weights]
 
 
+BASE_PROBABILITIES = softmax(BASE_LOGITS)
+
+
+def activation_derivative(name, value):
+    """用于对照局部导数；ReLU 的零点使用常见实现约定 0。"""
+    if name == 'ReLU':
+        return 1.0 if value > 0 else 0.0
+    if name == 'GELU':
+        cdf = 0.5 * (1 + math.erf(value / math.sqrt(2)))
+        density = math.exp(-value * value / 2) / math.sqrt(2 * math.pi)
+        return cdf + value * density
+    if name == 'SiLU':
+        sigma = 1 / (1 + math.exp(-value))
+        return sigma + value * sigma * (1 - sigma)
+    raise ValueError(name)
+
+
 def validate_probabilities(probabilities):
     """检查非负、有限且和近似为 1 的概率向量。"""
     if (not probabilities or
@@ -246,9 +264,11 @@ def build_report(output_path=None):
     norm.update({"ffn": norm_ffn, "expanded": norm_ffn["expanded"],
                  "activated": norm_ffn["activated"], "ffn_output": norm_ffn["output"],
                  "residual_output": [a + b for a, b in zip(norm["input"], norm_ffn["output"])]})
-    concatenated = MULTIHEAD_Z1 + MULTIHEAD_Z2
+    z1 = linear(MULTIHEAD_A1, MULTIHEAD_VALUES)
+    z2 = linear(MULTIHEAD_A2, MULTIHEAD_VALUES)
+    concatenated = z1 + z2
     logits = linear(LM_G, LM_U)
-    sampling_logits = [math.log(p) for p in BASE_PROBABILITIES]
+    sampling_logits = logits
     report = {
         "convention": "row vector x @ W; independent pedagogical toy parameters",
         "ffn": ffn,
@@ -256,7 +276,9 @@ def build_report(output_path=None):
                       "output": [ffn_step(row)["output"] for row in FFN_BATCH],
                       "steps": [ffn_step(row) for row in FFN_BATCH]},
         "norm": norm, "layer_norm": norm,
-        "multihead": {"z1": MULTIHEAD_Z1, "z2": MULTIHEAD_Z2,
+        "norm_scale": [layer_norm(row) for row in ([1., 2., 3.], [10., 20., 30.])],
+        "multihead": {"values": MULTIHEAD_VALUES, "a1": MULTIHEAD_A1, "a2": MULTIHEAD_A2,
+                      "z1": z1, "z2": z2,
                       "concatenated": concatenated, "w_o": MULTIHEAD_WO,
                       "output": linear(concatenated, MULTIHEAD_WO)},
         "swiglu": swiglu_step(),
@@ -264,6 +286,10 @@ def build_report(output_path=None):
                     "logits": logits, "probabilities": softmax(logits)},
         "activations": [{"x": x, "relu": relu(x), "gelu": gelu(x), "silu": silu(x)}
                         for x in [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0]],
+        "activation_effects": [{"name": name, "output": ffn_step(FFN_INPUT, activation=fn)['output'],
+                                "slope_negative": activation_derivative(name, -1),
+                                "slope_positive": activation_derivative(name, 1)}
+                               for name, fn in [('ReLU', relu), ('GELU', gelu), ('SiLU', silu)]],
         "sampling": {
             "tokens": TOKENS, "base_probabilities": BASE_PROBABILITIES,
             "logits": sampling_logits,
@@ -271,7 +297,7 @@ def build_report(output_path=None):
                              for t in TEMPERATURES],
             "greedy_index": greedy(BASE_PROBABILITIES),
             "inverse_cdf": [{"uniform": r, "index": inverse_cdf(BASE_PROBABILITIES, r)}
-                            for r in [0.12, 0.64, 0.93]],
+                            for r in [0.12, 0.8, 0.95]],
             "frequency_1000": sample_counts(BASE_PROBABILITIES),
             "top_k": top_k(BASE_PROBABILITIES, 2),
             "top_p": top_p(BASE_PROBABILITIES, 0.7),

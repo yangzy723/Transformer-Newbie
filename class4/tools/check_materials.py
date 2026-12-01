@@ -20,11 +20,11 @@ from slide_design import course_fonts
 
 def main():
     items=json.loads((ROOT/'slides.json').read_text())
-    assert len(items)==28==len(slides())
+    assert len(items)==30==len(slides())
     assert sum(item['minutes'] for item in items)==60
     assert all('core' not in item and 'appendix' not in item for item in items)
     deck=Presentation(ROOT/'class4_ffn_activation_sampling.pptx')
-    assert len(deck.slides)==28
+    assert len(deck.slides)==30
     assert abs(deck.slide_width/914400-13.333333)<1e-5
     regular,bold,_=course_fonts()
     font=TTFont(regular,fontNumber=0)
@@ -50,10 +50,10 @@ def main():
     visible='\n'.join(entry['text'] for page in metrics for entry in page['text'])
     assert not re.search(r'主线|深读|附录|精选路线|详细路线',visible)
     check=json.loads((ROOT/'outputs/slide_previews/validation.json').read_text())
-    assert check=={'pages':28,'text_formula_overlap':0,'out_of_bounds':0},check
+    assert check=={'pages':30,'text_formula_overlap':0,'out_of_bounds':0},check
     notebook=nbformat.read(ROOT/'demo.ipynb',as_version=4);nbformat.validate(notebook)
     code_cells=[cell for cell in notebook.cells if cell.cell_type=='code']
-    assert len(code_cells)==18
+    assert len(code_cells)==20
     assert all(cell.execution_count is not None for cell in code_cells)
     assert not any(o.output_type=='error' for cell in code_cells for o in cell.outputs)
     for file in ROOT.glob('*.md'):
@@ -61,11 +61,11 @@ def main():
             if '://' in target or target.startswith('#'):continue
             assert (file.parent/target.split('#')[0]).exists(),(file.name,target)
     with zipfile.ZipFile(ROOT/'class4_ffn_activation_sampling.pptx') as z:
-        links=z.read('ppt/slides/_rels/slide28.xml.rels').decode()
+        links=z.read('ppt/slides/_rels/slide30.xml.rels').decode()
         assert 'arxiv.org' in links and 'https://' in links
     assert (ROOT/'class4_ffn_activation_sampling.pdf').stat().st_size>100000
-    print('PASS: 28页连续课程 / 60分钟、16:9、原生形状边界、字体覆盖、讲者备注、淡入转场、')
-    print('      零文字/公式重叠、18个已执行单元、文献超链接、本地文档链接。')
+    print('PASS: 30页 / 60分钟、16:9、原生形状边界、字体覆盖、讲者备注、淡入转场、')
+    print('      零文字/公式重叠、20个已执行单元、文献超链接、本地文档链接。')
 
 
 if __name__=='__main__':main()

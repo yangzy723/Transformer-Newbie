@@ -135,7 +135,5 @@ def header(c,item,total):
     text(c,.73,.69,11.90,.62,item['title'],32,INK,True)
     text(c,.75,1.39,11.85,.45,item['subtitle'],18.5,MUTED)
     c.line(.75,6.89,12.58,6.89,LINE,width=.75)
-    text(c,.75,7.01,10.95,.32,item['takeaway'],16.5,BLUE)
+    text(c,.75,7.03,10.95,.25,'Transformer Newbie',11,MUTED)
     text(c,11.86,7.03,.72,.25,f"{item['page']:02d}/{total:02d}",11,MUTED,center=True)
-    c.line(.75,7.40,12.58,7.40,'EDF1F4',width=1.3)
-    c.line(.75,7.40,.75+11.83*item['page']/total,7.40,TEAL,width=1.3)
