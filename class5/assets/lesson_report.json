@@ -1,0 +1,394 @@
+{
+  "torch_version": "2.14.1",
+  "config": {
+    "vocab_size": 7,
+    "width": 16,
+    "heads": 2,
+    "hidden": 32,
+    "max_length": 16
+  },
+  "vocab": [
+    "我",
+    "你",
+    "喜欢",
+    "喝",
+    "茶",
+    "牛奶",
+    "<eos>"
+  ],
+  "inputs": [
+    [
+      0,
+      2,
+      3,
+      4
+    ],
+    [
+      1,
+      2,
+      3,
+      5
+    ]
+  ],
+  "targets": [
+    [
+      2,
+      3,
+      4,
+      6
+    ],
+    [
+      2,
+      3,
+      5,
+      6
+    ]
+  ],
+  "parameters": [
+    {
+      "name": "token_embedding.weight",
+      "shape": [
+        7,
+        16
+      ],
+      "count": 112
+    },
+    {
+      "name": "position_embedding.weight",
+      "shape": [
+        16,
+        16
+      ],
+      "count": 256
+    },
+    {
+      "name": "block.norm1.weight",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "block.norm1.bias",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "block.attention.in_proj_weight",
+      "shape": [
+        48,
+        16
+      ],
+      "count": 768
+    },
+    {
+      "name": "block.attention.in_proj_bias",
+      "shape": [
+        48
+      ],
+      "count": 48
+    },
+    {
+      "name": "block.attention.out_proj.weight",
+      "shape": [
+        16,
+        16
+      ],
+      "count": 256
+    },
+    {
+      "name": "block.attention.out_proj.bias",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "block.norm2.weight",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "block.norm2.bias",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "block.ffn.0.weight",
+      "shape": [
+        32,
+        16
+      ],
+      "count": 512
+    },
+    {
+      "name": "block.ffn.0.bias",
+      "shape": [
+        32
+      ],
+      "count": 32
+    },
+    {
+      "name": "block.ffn.2.weight",
+      "shape": [
+        16,
+        32
+      ],
+      "count": 512
+    },
+    {
+      "name": "block.ffn.2.bias",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "norm.weight",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "norm.bias",
+      "shape": [
+        16
+      ],
+      "count": 16
+    },
+    {
+      "name": "lm_head.weight",
+      "shape": [
+        7,
+        16
+      ],
+      "count": 112
+    },
+    {
+      "name": "lm_head.bias",
+      "shape": [
+        7
+      ],
+      "count": 7
+    }
+  ],
+  "total_parameters": 2743,
+  "ffn": {
+    "input": [
+      [
+        1.0,
+        -2.0
+      ]
+    ],
+    "w1": [
+      [
+        1.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -1.0
+      ]
+    ],
+    "w2": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "linear": [
+      [
+        1.0,
+        -1.0,
+        -2.0,
+        2.0
+      ]
+    ],
+    "activation": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.0
+      ]
+    ],
+    "output": [
+      [
+        1.0,
+        2.0
+      ]
+    ]
+  },
+  "gradient": {
+    "before": 1.0,
+    "loss": 4.0,
+    "gradient": -4.0,
+    "after": 1.399999976158142,
+    "new_loss": 2.56000018119812
+  },
+  "first_update": {
+    "before": 0.08096638321876526,
+    "gradient": -0.05893160402774811,
+    "after": 0.09275270253419876,
+    "lr": 0.2
+  },
+  "history": [
+    {
+      "step": 1,
+      "loss": 1.8474092483520508
+    },
+    {
+      "step": 2,
+      "loss": 1.2890706062316895
+    },
+    {
+      "step": 10,
+      "loss": 0.3154210150241852
+    },
+    {
+      "step": 50,
+      "loss": 0.04387815669178963
+    },
+    {
+      "step": 100,
+      "loss": 0.008644210174679756
+    },
+    {
+      "step": 200,
+      "loss": 0.003184156958013773
+    },
+    {
+      "step": 300,
+      "loss": 0.0018950138473883271
+    }
+  ],
+  "initial_loss": 1.8474092483520508,
+  "final_loss": 0.001887209713459015,
+  "trained_logits": [
+    -0.6076924204826355,
+    -0.8714087009429932,
+    -0.6340771913528442,
+    -1.8228144645690918,
+    6.33696174621582,
+    -0.32487815618515015,
+    -2.403676986694336
+  ],
+  "trained_probabilities": [
+    0.0009595828014425933,
+    0.0007371433894149959,
+    0.000934595474973321,
+    0.0002846829011105001,
+    0.9956515431404114,
+    0.001273230416700244,
+    0.0001592561457073316
+  ],
+  "initial_probabilities": [
+    0.13334308564662933,
+    0.04408341273665428,
+    0.17145401239395142,
+    0.12351402640342712,
+    0.21074457466602325,
+    0.06746888160705566,
+    0.24939195811748505
+  ],
+  "generations": {
+    "我喜欢喝": {
+      "text": "我喜欢喝茶",
+      "trace": [
+        {
+          "prefix": "我喜欢喝",
+          "token": "茶",
+          "probability": 0.9956515431404114,
+          "input_shape": [
+            1,
+            3
+          ],
+          "logits_shape": [
+            1,
+            3,
+            7
+          ]
+        },
+        {
+          "prefix": "我喜欢喝茶",
+          "token": "<eos>",
+          "probability": 0.9987199306488037,
+          "input_shape": [
+            1,
+            4
+          ],
+          "logits_shape": [
+            1,
+            4,
+            7
+          ]
+        }
+      ]
+    },
+    "你喜欢喝": {
+      "text": "你喜欢喝牛奶",
+      "trace": [
+        {
+          "prefix": "你喜欢喝",
+          "token": "牛奶",
+          "probability": 0.9978001713752747,
+          "input_shape": [
+            1,
+            3
+          ],
+          "logits_shape": [
+            1,
+            3,
+            7
+          ]
+        },
+        {
+          "prefix": "你喜欢喝牛奶",
+          "token": "<eos>",
+          "probability": 0.9986246824264526,
+          "input_shape": [
+            1,
+            4
+          ],
+          "logits_shape": [
+            1,
+            4,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "training_target_probabilities": [
+    0.13334308564662933,
+    0.04408341273665428,
+    0.17145401239395142,
+    0.12351402640342712,
+    0.21074458956718445,
+    0.06746888160705566,
+    0.24939198791980743
+  ]
+}

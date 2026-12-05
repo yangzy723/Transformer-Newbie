@@ -59,3 +59,17 @@ python3 class1/code/lesson.py
 - [20个已执行代码单元的Notebook](class4/demo.ipynb) / [知识代码对照](class4/knowledge_code_map.md)
 
 输出层与后续采样沿用同一组 logits；各数值算例均可离线复算。
+
+## 第五节课：用 PyTorch 运行 Transformer
+
+**28 页，60 分钟。** 学习张量、矩阵运算、可训练参数与模型类，再用同一个小型因果 Transformer 完成推理、训练、自回归生成与权重保存。
+
+从 **[class5 教学入口](class5/README.md)** 开始：
+
+- [28 页课堂 PPT](class5/class5_pytorch.pptx) / [PDF](class5/class5_pytorch.pdf)
+- [14 个已执行代码单元的 Notebook](class5/demo.ipynb)
+- [逐页教案](class5/teacher_guide.md) / [知识代码对照](class5/knowledge_code_map.md)
+- [整套预览](class5/assets/slides_preview.jpg)
+- [模型](class5/code/model.py) / [训练](class5/code/train.py) / [推理](class5/code/infer.py)
+
+CPU 运行，无需下载模型。随课提供实际训练权重，重新训练后可生成“我喜欢喝茶”和“你喜欢喝牛奶”。

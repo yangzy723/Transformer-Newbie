@@ -1,0 +1,265 @@
+"""生成与课件逐节对应的 Notebook；执行器另行保存真实输出。"""
+import inspect
+from pathlib import Path
+import sys
+import textwrap
+
+import nbformat as nb
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code"))
+from examples import TinyFFN
+from model import Block, TinyTransformer
+
+
+def build():
+    cells = [nb.v4.new_markdown_cell(
+        "# 第五课：用 PyTorch 运行 Transformer\n\n"
+        "按顺序执行 14 个代码单元。CPU 运行，不下载模型；仓库已提供课堂训练权重。\n\n"
+        "小模型由 Token / Position Embedding、一个 Pre-Norm 因果 Block、最终 Norm 和 LM Head 组成。"
+        "固定词表为 `我、你、喜欢、喝、茶、牛奶、<eos>`，使用最长匹配编码。"
+        "训练数据只有两句，用于观察参数更新与样本学习，不用于评价语言泛化能力。")]
+
+    def section(title, pages, explanation, source):
+        cells.append(nb.v4.new_markdown_cell(f"## {title} · PPT {pages}\n\n{explanation}"))
+        cells.append(nb.v4.new_code_cell(textwrap.dedent(source).strip() + "\n"))
+
+    section("运行准备与完整生成", "1、2", "`trained` 加载随课权重；之后会另建随机参数模型用于训练。Python 路径从仓库根目录或 class5 目录均可识别。", '''
+        from pathlib import Path
+        import sys
+        import torch
+        from torch import nn
+
+        root = Path.cwd()
+        if (root / "class5").is_dir():
+            root = root / "class5"
+        if not (root / "code/model.py").is_file():
+            raise RuntimeError("请从仓库根目录或 class5 目录打开 Notebook")
+        sys.path.insert(0, str(root / "code"))
+        from model import (VOCAB, CONFIG, encode, decode, training_batch,
+                           new_model, load_checkpoint, save_checkpoint, generate)
+        from examples import W1, W2, U
+        torch.set_num_threads(1)
+        torch.set_printoptions(precision=4, sci_mode=False)
+        trained = load_checkpoint(root / "assets/tiny_transformer.pt")
+        print("PyTorch:", torch.__version__)
+        print("词表:", dict(enumerate(VOCAB)))
+        for prompt in ["我喜欢喝", "你喜欢喝"]:
+            text, trace = generate(trained, prompt)
+            print(prompt, "→", text)
+            print("逐步选择:", [row["token"] for row in trace])
+        print("参数总数:", sum(p.numel() for p in trained.parameters()))
+    ''')
+    section("张量、类型与索引", "3、4、5", "Python 的嵌套列表可以表示数表；Tensor 提供类型、形状、批量数值运算和自动求导能力。ID 使用 long，向量使用 float32。", '''
+        numbers = [[1.0, -2.0], [0.5, 0.2]]
+        x = torch.tensor(numbers, dtype=torch.float32)
+        inputs, targets = training_batch()
+        hidden = torch.zeros(2, 4, 16)
+        print("矩阵:", x, "shape:", tuple(x.shape), "dtype:", x.dtype)
+        print("IDs:", inputs, "shape:", tuple(inputs.shape), "dtype:", inputs.dtype)
+        print("第一条:", inputs[0])
+        print("每条最后一个 ID:", inputs[:, -1])
+        print("最后位置向量:", tuple(hidden[:, -1, :].shape))
+    ''')
+    section("乘法、转置与批量运算", "6、7", "`@` 收缩内维，`*` 对应元素相乘；`transpose(-2,-1)` 只交换最后两个维度，保留 batch。", '''
+        a = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+        b = torch.tensor([[5.0, 6.0], [7.0, 8.0]])
+        print("a @ b =", a @ b)
+        print("a * b =", a * b)
+        print("b.T =", b.T)
+        q = torch.ones(2, 4, 8)
+        k = torch.ones(2, 4, 8)
+        scores = q @ k.transpose(-2, -1)
+        print("Q:", tuple(q.shape), "K转置:", tuple(k.transpose(-2, -1).shape))
+        print("scores:", tuple(scores.shape), "元素:", scores[0, 0, 0].item())
+    ''')
+    section("参数注册与 Linear", "8、9", "`Parameter` 挂在 Module 的属性上时自动登记；普通 Tensor 属性不会自动成为模型参数。Linear 的 weight 按 [out,in] 存储。", '''
+        class Example(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.w = nn.Parameter(torch.tensor([[1.0], [2.0]]))
+                self.ordinary = torch.tensor([9.0])
+
+        example = Example()
+        print("登记的参数:", [(name, tuple(p.shape)) for name, p in example.named_parameters()])
+        print("w.requires_grad:", example.w.requires_grad, "w.grad:", example.w.grad)
+        layer = nn.Linear(2, 4, bias=False)
+        with torch.no_grad():
+            layer.weight.copy_(W1.T)
+        print("weight:", layer.weight)
+        print("weight shape:", tuple(layer.weight.shape))
+        print("Linear 输出:", layer(U))
+        torch.testing.assert_close(layer(U), U @ layer.weight.T)
+    ''')
+    section("把第四课 FFN 写成模型", "10、11", "`__init__` 创建层，`forward` 规定顺序。下面的类与 code/examples.py 相同。权重来自第四课，故输出仍为 [1,2]。", inspect.getsource(TinyFFN) + '''
+ffn = TinyFFN()
+with torch.no_grad():
+    ffn.up.weight.copy_(W1.T)
+    ffn.down.weight.copy_(W2.T)
+print("升维:", ffn.up(U))
+print("激活:", ffn.activation(ffn.up(U)))
+print("输出:", ffn(U))
+print("参数:", [(name, tuple(p.shape)) for name, p in ffn.named_parameters()])
+''')
+    section("Embedding 与位置", "12", "两个 [B,T,D] 与 [T,D] 张量相加时，位置向量在 batch 维广播。同一位置编号在每条样本中重新从 0 开始。", '''
+        model = new_model()
+        inputs, targets = training_batch()
+        positions = torch.arange(inputs.shape[1])
+        token_vectors = model.token_embedding(inputs)
+        position_vectors = model.position_embedding(positions)
+        x = token_vectors + position_vectors
+        print("IDs:", inputs)
+        print("位置:", positions)
+        print("token表:", tuple(model.token_embedding.weight.shape))
+        print("位置表:", tuple(model.position_embedding.weight.shape))
+        print("内容向量:", tuple(token_vectors.shape))
+        print("位置向量:", tuple(position_vectors.shape))
+        print("相加结果:", tuple(x.shape))
+    ''')
+    section("完整模型、参数与前向计算", "13、14、15", "以下为真实运行的模型定义。注意力模块内部生成 Q/K/V、拆头、计算注意力并做输出投影；外部保留清晰的 Norm 与残差顺序。\n\n```python\n" + inspect.getsource(Block) + "\n" + inspect.getsource(TinyTransformer) + "```", '''
+        model = new_model()
+        inputs, targets = training_batch()
+        positions = torch.arange(inputs.shape[1])
+        x = model.token_embedding(inputs) + model.position_embedding(positions)
+        h = model.block(x)
+        g = model.norm(h)
+        logits = model.lm_head(g)
+        for name, tensor in [("IDs", inputs), ("Embedding", x), ("Block", h),
+                             ("最终Norm", g), ("LM Head", logits)]:
+            print(name, tuple(tensor.shape))
+        for name, parameter in model.named_parameters():
+            print(name, tuple(parameter.shape), "元素数:", parameter.numel())
+        print("总参数:", sum(p.numel() for p in model.parameters()))
+        torch.testing.assert_close(logits, model(inputs))
+    ''')
+    section("因果 mask 与未来输入", "16", "此处使用 nn.MultiheadAttention 的布尔 attn_mask：True 表示禁止读取。把未来 token 换掉，较早位置的 logits 应保持不变。", '''
+        length = 4
+        mask = torch.triu(torch.ones(length, length, dtype=torch.bool), diagonal=1)
+        print("mask（True=禁止）:\n", mask)
+        model.eval()
+        before = torch.tensor([[0, 2, 3, 4]])
+        changed = torch.tensor([[0, 2, 3, 5]])
+        with torch.inference_mode():
+            earlier_a = model(before)[:, :3, :]
+            earlier_b = model(changed)[:, :3, :]
+        torch.testing.assert_close(earlier_a, earlier_b, rtol=0, atol=0.000001)
+        print("前三个位置的最大差:", (earlier_a - earlier_b).abs().max().item())
+    '''.replace('禁止）:\n', '禁止）:\\n'))
+    section("推理、概率与自回归", "17、18", "本单元使用开场加载的 trained 权重。每步完整重算前缀，贪心选取下一个 ID；遇到 EOS 停止。", '''
+        ids = torch.tensor([encode("我喜欢喝")], dtype=torch.long)
+        trained.eval()
+        with torch.inference_mode():
+            logits = trained(ids)
+            last_logits = logits[:, -1, :]
+            probs = last_logits.softmax(dim=-1)
+            next_id = probs.argmax(dim=-1, keepdim=True)
+            extended = torch.cat([ids, next_id], dim=1)
+        print("完整 logits:", tuple(logits.shape), "最后位置:", tuple(last_logits.shape))
+        for token, logit, probability in zip(VOCAB, last_logits[0], probs[0]):
+            print(f"{token:6s} logit={logit.item(): .4f}, p={probability.item():.6f}")
+        print("追加后的 IDs:", extended)
+        text, trace = generate(trained, "我喜欢喝")
+        for row in trace:
+            print(row)
+        print("输出:", text)
+    ''')
+    section("训练目标与交叉熵", "19、20", "同一句话错开一位构造输入与目标。2×4=8 个位置共同计算平均损失；CrossEntropyLoss 接收原始 logits。", '''
+        model = new_model()
+        inputs, targets = training_batch()
+        logits = model(inputs)
+        loss_fn = nn.CrossEntropyLoss()
+        flat_logits = logits.reshape(-1, len(VOCAB))
+        flat_targets = targets.reshape(-1)
+        loss = loss_fn(flat_logits, flat_targets)
+        print("输入:", inputs)
+        print("目标:", targets)
+        print("分数:", tuple(logits.shape), "展平:", tuple(flat_logits.shape))
+        print("目标展平:", tuple(flat_targets.shape))
+        print("初始 loss:", loss.item())
+        per_position = -logits.log_softmax(-1).gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+        torch.testing.assert_close(loss, per_position.mean())
+        print("8个位置的平均负对数概率:", per_position.mean().item())
+    ''')
+    section("backward 求梯度，step 更新参数", "21、22", "用 L=(w−3)² 单独观察各操作。backward 不改变 w；step 不会自动重算 loss，也不会清除旧梯度。", '''
+        w = nn.Parameter(torch.tensor(1.0))
+        optimizer = torch.optim.SGD([w], lr=0.1)
+        optimizer.zero_grad()
+        loss = (w - 3) ** 2
+        print("前向后:", "w=", w.item(), "loss=", loss.item(), "grad=", w.grad)
+        loss.backward()
+        print("backward后:", "w=", w.item(), "grad=", w.grad.item())
+        optimizer.step()
+        print("step后:", "w=", w.item(), "旧grad=", w.grad.item())
+        print("重新计算loss:", ((w - 3) ** 2).item())
+        optimizer.zero_grad(set_to_none=True)
+        print("清理后grad:", w.grad)
+    ''')
+    section("训练完整 Transformer", "23、24", "从相同随机种子重新初始化；SGD、学习率 0.2、300 次更新。固定的两条样本组成一个 batch；每个步骤都会重新前向、求梯度和更新参数。", '''
+        model = new_model()
+        inputs, targets = training_batch()
+        loss_fn = nn.CrossEntropyLoss()
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.2)
+        history = []
+        model.train()
+        for step in range(1, 301):
+            optimizer.zero_grad()
+            logits = model(inputs)
+            loss = loss_fn(logits.reshape(-1, 7), targets.reshape(-1))
+            loss.backward()
+            if step == 1:
+                before = model.lm_head.weight[4, 0].item()
+                gradient = model.lm_head.weight.grad[4, 0].item()
+                print("参数shape:", tuple(model.lm_head.weight.shape),
+                      "梯度shape:", tuple(model.lm_head.weight.grad.shape))
+            optimizer.step()
+            if step == 1:
+                print("一个权重:", before, "梯度:", gradient,
+                      "更新后:", model.lm_head.weight[4, 0].item())
+            if step in [1, 2, 10, 50, 100, 200, 300]:
+                history.append((step, loss.item()))
+                print(f"step={step:3d}, 更新前loss={loss.item():.6f}")
+        model.eval()
+        with torch.inference_mode():
+            final_loss = loss_fn(model(inputs).reshape(-1, 7), targets.reshape(-1))
+        print("最后一次更新后的loss:", final_loss.item())
+    ''')
+    section("训练后的推理与模式切换", "25、26", "eval 切换 Dropout 等模块的行为；inference_mode 关闭本段计算的梯度记录。二者作用不同。这里重新使用刚训练好的 model。", '''
+        model.eval()
+        initial = new_model()
+        ids = torch.tensor([encode("我喜欢喝")], dtype=torch.long)
+        with torch.inference_mode():
+            p_before = initial(ids)[:, -1, :].softmax(-1)
+            p_after = model(ids)[:, -1, :].softmax(-1)
+        print("茶的概率:", p_before[0, 4].item(), "→", p_after[0, 4].item())
+        for prompt in ["我喜欢喝", "你喜欢喝"]:
+            text, trace = generate(model, prompt)
+            print(prompt, "→", text, "选择:", [row["token"] for row in trace])
+        with torch.enable_grad():
+            eval_logits = model(ids)
+        print("eval状态:", not model.training, "仍可记录梯度:", eval_logits.requires_grad)
+        print("inference_mode中的输出需要梯度:", p_after.requires_grad)
+    ''')
+    section("保存、加载与独立运行", "27、28", "保存配置、词表和 state_dict；重新创建模型并恢复参数。相同输入的 logits 与贪心输出都应一致。", '''
+        checkpoint = root / "outputs/notebook_trained.pt"
+        save_checkpoint(model, checkpoint)
+        restored = load_checkpoint(checkpoint)
+        ids = torch.tensor([encode("我喜欢喝")], dtype=torch.long)
+        with torch.inference_mode():
+            torch.testing.assert_close(model(ids), restored(ids), rtol=0, atol=0)
+        print("权重文件:", checkpoint)
+        print("重新加载:", generate(restored, "我喜欢喝")[0])
+        print("参数数:", sum(p.numel() for p in restored.parameters()))
+        print("仓库根目录命令:")
+        print("python class5/code/train.py")
+        print("python class5/code/infer.py --checkpoint class5/outputs/trained.pt --text 我喜欢喝")
+    ''')
+    notebook = nb.v4.new_notebook(cells=cells, metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python", "version": sys.version.split()[0]},
+    })
+    nb.write(notebook, ROOT / "demo.ipynb")
+    print("Notebook 模板：14 个代码单元")
+
+
+if __name__ == "__main__":
+    build()
