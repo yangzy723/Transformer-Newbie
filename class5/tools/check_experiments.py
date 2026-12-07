@@ -11,11 +11,26 @@ from torch import nn
 from examples import U,W1,W2,make_ffn,gradient_example
 from model import VOCAB,EOS_ID,encode,decode,generate,new_model,training_batch,save_checkpoint,load_checkpoint
 from train import train
+from basics import Example,tokens_to_ids,collect_until_eos,value_and_length,Scaler,axes_example,broadcast_example,matrix_products
 
 
 def main():
     torch.set_num_threads(1)
     report=json.loads((ROOT/"assets/lesson_report.json").read_text())
+    token_map={"我":0,"喜欢":2,"喝":3,"<eos>":6}
+    assert tokens_to_ids(["我","喜欢","喝"],token_map)==[0,2,3]
+    assert collect_until_eos(["我","<eos>","喝"],token_map)==[0]
+    assert value_and_length([0,2,3])==(5,3)
+    assert Scaler(2).apply(4)==8 and Scaler(3).apply(4)==12
+    assert list(dict(Example().named_parameters()))==["w"]
+    axes=axes_example()
+    assert axes["sum0"].tolist()==[5,7,9] and axes["sum1"].tolist()==[6,15]
+    assert axes["pairs"].reshape(-1).tolist()==axes["flat"].tolist()==[1,2,3,4,5,6]
+    x,offset,broadcast=broadcast_example()
+    torch.testing.assert_close(broadcast,torch.tensor([[11.,22.],[13.,24.]]))
+    assert matrix_products()["matmul"].tolist()==[[19.,22.],[43.,50.]]
+    assert matrix_products()["elementwise"].tolist()==[[5.,12.],[21.,32.]]
+    assert matrix_products()["scores"].shape==(2,4,4)
     assert encode("我喜欢喝")==[0,2,3]
     assert encode("你喜欢喝牛奶<eos>")==[1,2,3,5,6]
     assert decode([1,2,3,5,6])=="你喜欢喝牛奶"
@@ -85,7 +100,8 @@ def main():
             torch.testing.assert_close(trained(inputs),restored(inputs),rtol=0,atol=0)
     _,_,_,short_loss=train(steps=20,output=None,verbose=False)
     assert short_loss<report["initial_loss"]/5,short_loss
-    print("PASS：FFN与手算、整数ID、目标错位、2743参数、交叉熵、全模型梯度形状、")
+    print("PASS：Python列表/字典/循环/函数/类、dim/reshape/广播/矩阵运算、")
+    print("      FFN与手算、整数ID、目标错位、2743参数、交叉熵、全模型梯度形状、")
     print("      因果性、前缀计算一致性、SGD更新、训练下降、两条生成、EOS、保存加载。")
 
 

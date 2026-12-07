@@ -1,13 +1,14 @@
 # 第五课：用 PyTorch 运行 Transformer
 
-**28 页，60 分钟。** 从第四课的 FFN 数值算例进入 PyTorch，用同一个小型 Transformer 完成前向计算、训练、生成、保存与加载。全部在 CPU 上运行，无需下载模型或语料。
+**40 页，约60分钟讲授；逐行跟练另留约20分钟。** 先解释 PyTorch 是什么、怎样运行和阅读 Python 程序，再通过短例学习张量与参数，最后用同一个小型 Transformer 完成前向、训练、生成与保存加载。全部在 CPU 上运行，无需下载模型或语料。
 
 | 材料 | 内容 |
 |---|---|
 | [课堂 PPTX](class5_pytorch.pptx) / [PDF](class5_pytorch.pdf) | 完整数据流、张量形状、参数与梯度、实际训练及生成 |
-| [课堂 Notebook](demo.ipynb) | 14 个已执行代码单元，保留真实输出 |
+| [课堂 Notebook](demo.ipynb) | 25 个已执行代码单元，保留真实输出 |
+| [Python / PyTorch 详解](python_pytorch_reference.md) | 安装与运行、语法、类、张量、维度与模型代码的具体对应 |
 | [逐页教案](teacher_guide.md) | 60 分钟安排、代码操作、数值说明与课后练习 |
-| [知识代码对照](knowledge_code_map.md) | 每页对应的 Notebook 单元及源码 |
+| [知识代码对照](knowledge_code_map.md) | 每页对应的 Notebook 单元、示例函数或模型入口及实际源码行号 |
 | [整套预览](assets/slides_preview.jpg) / [文字稿](slides.md) | 快速备课与检索 |
 | [训练报告](assets/lesson_report.json) | 参数形状、损失、概率、更新记录与生成轨迹 |
 | [随课权重](assets/tiny_transformer.pt) | 已用两句课堂样本训练的小型模型 |
@@ -16,14 +17,15 @@
 
 | 时间 | 内容 |
 |---|---|
-| 0–4 分钟 | 完整生成演示；区分数据、参数、中间结果 |
-| 4–15 分钟 | Tensor、dtype、索引、两种乘法、转置 |
-| 15–23 分钟 | Parameter、Linear、第四课 FFN、nn.Module |
-| 23–38 分钟 | Embedding、完整模型、因果 mask、推理和生成 |
-| 38–52 分钟 | 训练样本、交叉熵、梯度、SGD 和实际训练 |
-| 52–60 分钟 | 训练后生成、模式切换、保存与独立运行 |
+| 0–6 分钟 | 完整生成演示；Python、PyTorch、模型与参数；安装与运行 |
+| 6–17 分钟 | 赋值与调用、列表与字典、循环与条件、函数、解包、类与 self |
+| 17–29 分钟 | Tensor、类型与设备、索引、dim、reshape、广播、乘法与转置 |
+| 29–36 分钟 | Parameter、Linear、第四课 FFN、nn.Module |
+| 36–47 分钟 | Embedding、完整模型、因果 mask、推理与自回归生成 |
+| 47–56 分钟 | 错位目标、交叉熵、梯度、SGD、实际训练与参数变化 |
+| 56–60 分钟 | 训练后生成、模式切换、保存加载与独立运行 |
 
-逐页时间以教案中的 60 分钟表为准。课堂不要求从空白文件输入完整模型；Notebook 提供模型定义与可修改单元。
+逐页时间以教案中的60分钟表为准，课堂以教师讲解与演示为主。Notebook 提供完整模型定义与可修改单元；每页页脚直接标出对应的单元编号和源码位置。基础短例的知识与数字先单独讲清，再到完整模型中找到相同的语法和操作。
 
 ## 安装与运行
 
@@ -31,6 +33,7 @@
 
 ```bash
 python -m pip install -r class5/requirements.txt
+python class5/code/basics.py
 python class5/code/infer.py --text 我喜欢喝
 python class5/code/infer.py --text 你喜欢喝
 ```
@@ -67,6 +70,7 @@ python class5/code/infer.py \
 
 | 文件 | 职责 |
 |---|---|
+| [basics.py](code/basics.py) | 第一段PyTorch程序、列表字典、循环函数、类、dim、reshape、广播与矩阵运算 |
 | [model.py](code/model.py) | 编码、Block、模型、生成、保存与加载 |
 | [examples.py](code/examples.py) | 对应第四课的 FFN 与标量梯度 |
 | [train.py](code/train.py) | 完整训练循环 |

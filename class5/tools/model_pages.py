@@ -26,8 +26,8 @@ def draw(c,item,r):
             ["输入数据","inputs / targets","整数 ID，[2,4]","更换文本或样本时"],
             ["模型参数","model.parameters()","Embedding、各层权重与偏置","optimizer.step() 时"],
             ["中间结果","x / h / logits","向量 [2,4,16]、分数 [2,4,7]","每次前向重新计算"],
-            ["损失与梯度","loss / parameter.grad","标量 loss；梯度与参数同形状","前向计算损失；\n反向计算梯度"],
-        ],widths=[.13,.24,.34,.29],row_h=.73,size=18.5)
+            ["损失与梯度","loss / parameter.grad","loss 是标量；\n梯度与参数同形","前向计算损失；\n反向计算梯度"],
+        ],widths=[.14,.24,.33,.29],row_h=.73,size=18.5)
         text(c,.9,5.82,11.5,"课堂词表：0 我 / 1 你 / 2 喜欢 / 3 喝 / 4 茶 / 5 牛奶 / 6 <eos>",18,TEAL)
         text(c,.9,6.35,11.5,"model.py 定义模型；train.py 更新参数；infer.py 加载参数并生成文本。",18)
     elif k=="embedding":
@@ -96,6 +96,6 @@ def draw(c,item,r):
         code(c,["logits = model(ids)","next_id = logits[:, -1, :].argmax(-1, keepdim=True)",
                 "ids = torch.cat([ids, next_id], dim=1)","if next_id.item() == EOS_ID:","    break"],
              x=.95,y=4.30,w=11.3,size=20,line_h=.38)
-        text(c,.9,6.38,11.5,"循环每次追加一个 ID；完整函数还设置生成步数与最大上下文长度。",19)
+        text(c,.9,6.38,11.5,"keepdim=True 保留 [B,1]；cat(dim=1) 把新 ID 追加到序列轴。",19)
     else:return False
     return True

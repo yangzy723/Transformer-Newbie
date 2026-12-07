@@ -68,7 +68,7 @@ def draw(c,item,r):
                 "    layer.weight.copy_(W1.T)","y = layer(U)"],x=.95,y=3.25,w=6.8,size=19,line_h=.39)
         box(c,8.5,3.12,3.95,2.25,"沿用第四课的 W1","数学 W1：[2,4]\nPyTorch weight：[4,2]\nbias=False：没有偏置",MINT,TEAL)
         code(c,["U = [[1., -2.]]", "y = [[1., -1., -2., 2.]]"],x=.95,y=5.42,w=7.1,size=21,line_h=.40)
-        text(c,8.55,5.67,3.75,"no_grad 中载入手算权重。",19)
+        text(c,8.55,5.55,3.75,"with no_grad()：\n赋值过程不记录求导。",19)
     elif k=="ffn":
         node(c,.85,2.50,2.30,"输入 U","[1,-2]")
         arrow(c,3.30,2.97,3.73,2.97)
@@ -87,7 +87,7 @@ def draw(c,item,r):
                 "        a = self.up(x)","        h = self.activation(a)","        return self.down(h)"],
              x=.95,y=2.2,w=7.50,size=17.5,line_h=.35)
         label(c,9.0,2.25,3.3,"创建模型")
-        text(c,9.0,2.80,3.3,"ffn = TinyFFN()\n创建并登记子层。",20)
+        text(c,9.0,2.80,3.3,"ffn = TinyFFN()\n创建并登记子层；\n参数随实例保留。",20)
         label(c,9.0,4.05,3.3,"执行前向",TEAL)
         text(c,9.0,4.60,3.3,"y = ffn(U)\n按 forward 的顺序计算。",20)
         text(c,9.0,5.91,3.3,"参数由优化器更新。",19)

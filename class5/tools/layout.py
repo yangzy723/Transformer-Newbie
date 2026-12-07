@@ -93,5 +93,6 @@ def header(c,item,total):
     text(c,.73,.75,11.9,item["title"],31,INK,True)
     text(c,.75,1.43,11.85,item["subtitle"],18.5,MUTED)
     c.line(.75,6.91,12.58,6.91,LINE,width=.8)
-    text(c,.75,7.06,10.6,"Transformer Newbie",11,MUTED)
+    locator=f"Notebook {item['notebook_cell']:02d}  ·  {item['source_label']}"
+    text(c,.75,7.06,10.6,locator,11,MUTED)
     text(c,11.75,7.06,.83,f"{item['page']:02d} / {total:02d}",11,MUTED,center=True)

@@ -7,7 +7,14 @@
     "section": "完整程序",
     "notes": "从随课权重运行两条生成，指出这不是给定分数表。沿图解释编码、位置、因果 Block、最终 Norm、LM Head 和解码。开场使用已训练权重，之后训练部分另建随机模型。",
     "example": "我喜欢喝",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "generate"
+    ],
+    "notebook_cell": 1,
+    "source_line": 73,
+    "source_label": "model.py:73 · generate",
     "visible_text": [
       "文本 → ID",
       "我 / 喜欢 / 喝 → [0,2,3]",
@@ -29,13 +36,322 @@
   },
   {
     "page": 2,
+    "kind": "pytorch_what",
+    "title": "Python、PyTorch 与 Transformer 的关系",
+    "subtitle": "Python 是编程语言，PyTorch 是深度学习框架，Transformer 是用框架实现的模型架构。",
+    "section": "Python 与 PyTorch",
+    "notes": "用三个层级区分语言、工具和架构。PyTorch通过import torch使用，提供张量计算、自动求导、神经网络层和优化器；模型结构和数据仍由程序定义。框架本身不等于训练好的大模型。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "first_program"
+    ],
+    "notebook_cell": 2,
+    "source_line": 6,
+    "source_label": "basics.py:6 · first_program",
+    "visible_text": [
+      "层级",
+      "它是什么",
+      "本课怎样使用",
+      "Python",
+      "编程语言：变量、函数、类和流程控制",
+      "用 Python 文件描述数据与计算步骤",
+      "PyTorch",
+      "深度学习框架；在 Python 中 import torch",
+      "提供 Tensor、层、求导和优化器",
+      "Transformer",
+      "架构：组合注意力、FFN 与 Norm",
+      "用 nn.Module 组织成可运行的模型",
+      "模型参数",
+      "训练得到的具体数值",
+      "保存为 .pt 文件，加载后用于推理",
+      "写程序需要语言，计算与训练使用框架，模型结构决定这些运算怎样组合。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 3,
+    "kind": "pytorch_tools",
+    "title": "PyTorch 提供哪些工具",
+    "subtitle": "张量保存与计算数据，nn 组织模型，Autograd 求梯度，optim 更新参数。",
+    "section": "Python 与 PyTorch",
+    "notes": "按一条训练语句链解释torch.tensor、nn.Linear、loss.backward和torch.optim.SGD的职责。nn 是 torch.nn 的导入简称。前向由已定义的层和运算执行，Autograd记录关系并在反向求导。",
+    "example": "",
+    "minutes": 1,
+    "source": [
+      "code/train.py",
+      "train"
+    ],
+    "notebook_cell": 2,
+    "source_line": 16,
+    "source_label": "train.py:16 · train",
+    "visible_text": [
+      "工具",
+      "负责的工作",
+      "课堂代码",
+      "torch.Tensor",
+      "保存向量、矩阵与批量数据；执行数值运算",
+      "x = torch.tensor(...)",
+      "torch.nn",
+      "提供层，并管理模型中的子层与参数",
+      "layer = nn.Linear(2, 4)",
+      "Autograd",
+      "根据前向计算关系，自动计算梯度",
+      "loss.backward()",
+      "torch.optim",
+      "根据梯度更新已登记的参数",
+      "optimizer.step()",
+      "import torch",
+      "from torch import nn",
+      "nn 是导入后的简称：\nnn.Linear 就是 torch.nn.Linear。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 4,
+    "kind": "first_program",
+    "title": "运行第一段 PyTorch 程序",
+    "subtitle": "终端负责启动 Python；Python 文件中的 import 加载已经安装的包。",
+    "section": "Python 与 PyTorch",
+    "notes": "课前完成安装；课堂运行code/basics.py。区分终端里的python -m pip、python 文件路径和文件内部的Python语句。Notebook选择安装了torch的解释器，并按单元顺序执行。展示2×2张量加1的实际结果。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "first_program"
+    ],
+    "notebook_cell": 2,
+    "source_line": 6,
+    "source_label": "basics.py:6 · first_program",
+    "visible_text": [
+      "终端：安装依赖，或启动一个 Python 文件",
+      "python -m pip install -r class5/requirements.txt",
+      "python class5/code/basics.py",
+      "Python 文件或 Notebook 单元",
+      "import torch",
+      "x = torch.tensor([[1., 2.], [3., 4.]])",
+      "print(x + 1)",
+      "实际输出",
+      "tensor([[2., 3.],",
+      "        [4., 5.]])"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 5,
+    "kind": "syntax",
+    "title": "读一行代码：名字、属性、调用与关键字",
+    "subtitle": "等号绑定名字，点号访问属性，括号执行调用，关键字参数说明本次调用的选项。",
+    "section": "Python 阅读基础",
+    "notes": "逐项解释layer=nn.Linear(in_features=2,out_features=4,bias=False)。创建对象与执行layer(x)不同；layer.weight是属性，layer.parameters()是方法调用。True/False是布尔值。",
+    "example": "",
+    "minutes": 1,
+    "source": [
+      "code/examples.py",
+      "TinyFFN.__init__"
+    ],
+    "notebook_cell": 3,
+    "source_line": 12,
+    "source_label": "examples.py:12 · TinyFFN.__init__",
+    "visible_text": [
+      "layer = nn.Linear(",
+      "    in_features=2, out_features=4, bias=False",
+      ")",
+      "写法",
+      "含义",
+      "同类例子",
+      "layer = ...",
+      "把创建的对象绑定到名字 layer",
+      "loss = loss_fn(logits, targets)",
+      "nn.Linear(...)",
+      "找到 Linear，并调用它创建一层",
+      "torch.tensor(...) 创建张量",
+      "bias=False",
+      "False 为布尔值，表示关闭偏置",
+      "lr=0.2 指定学习率",
+      "layer.weight / layer(x)",
+      "前者取属性，后者执行计算",
+      "x.shape 是属性；x.numel() 是方法"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 6,
+    "kind": "collections",
+    "title": "列表与字典：保存顺序，建立 token 到 ID 的对应",
+    "subtitle": "列表按位置取元素；字典按键查值。模型中的 token ID 使用固定词表编号。",
+    "section": "Python 阅读基础",
+    "notes": "tokens是有序字符串列表，token_to_id是字典。tokens[0]与token_to_id['我']分别表示序号索引与键查询。演示append、len和切片，得到[0,2,3]。此处已给出token边界，整段文本仍由model.encode处理。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "tokens_to_ids"
+    ],
+    "notebook_cell": 4,
+    "source_line": 11,
+    "source_label": "basics.py:11 · tokens_to_ids",
+    "visible_text": [
+      "列表保存顺序；字典建立查找关系",
+      "tokens = [\"我\", \"喜欢\", \"喝\"]",
+      "token_to_id = {\"我\": 0, \"喜欢\": 2, \"喝\": 3}",
+      "first_token = tokens[0]",
+      "first_id = token_to_id[first_token]",
+      "具体结果",
+      "tokens[0] → \"我\"\nfirst_id → 0\nlen(tokens) → 3",
+      "写法",
+      "作用",
+      "本课用途",
+      "tokens[:2]",
+      "取前两项，右边界不包含在内",
+      "构造序列片段",
+      "ids.append(3)",
+      "把一个值追加到列表末尾",
+      "收集每个 token 对应的 ID"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 7,
+    "kind": "control_flow",
+    "title": "for、if 与缩进：逐项执行并判断停止条件",
+    "subtitle": "for 遍历序列，if 判断条件；缩进决定哪些语句属于同一个代码块。",
+    "section": "Python 阅读基础",
+    "notes": "遍历我/喜欢/喝/EOS；EOS时break跳出循环，未遇EOS才append。=赋值，==比较。range(3)产生0、1、2。把这些语法对应到训练步数循环和生成停止条件。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "collect_until_eos"
+    ],
+    "notebook_cell": 5,
+    "source_line": 18,
+    "source_label": "basics.py:18 · collect_until_eos",
+    "visible_text": [
+      "tokens = [\"我\", \"喜欢\", \"喝\", \"<eos>\"]",
+      "ids = []",
+      "for token in tokens:",
+      "    if token == \"<eos>\":",
+      "        break",
+      "    ids.append(token_to_id[token])",
+      "print(ids)",
+      "执行到哪一步",
+      "依次处理：我、喜欢、喝。\n遇到 <eos> 时退出循环。\n结果：[0,2,3]",
+      "= 是赋值；== 是比较。\n缩进的语句属于上方代码块。",
+      "range(3) 依次给出 0、1、2；训练循环用它控制更新次数。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 8,
+    "kind": "functions",
+    "title": "函数：明确输入、处理与返回值",
+    "subtitle": "def 定义一段可重复调用的计算；return 将结果交给调用它的位置。",
+    "section": "Python 阅读基础",
+    "notes": "用tokens_to_ids(tokens,token_to_id)展示两个输入和一个返回列表；ids是函数内的局部变量，result接收返回值。不执行调用只定义函数，不会自动运行函数体。展示位置参数与关键字参数的同一次调用。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "tokens_to_ids"
+    ],
+    "notebook_cell": 6,
+    "source_line": 11,
+    "source_label": "basics.py:11 · tokens_to_ids",
+    "visible_text": [
+      "def tokens_to_ids(tokens, token_to_id):",
+      "    ids = []",
+      "    for token in tokens:",
+      "        ids.append(token_to_id[token])",
+      "    return ids",
+      "",
+      "result = tokens_to_ids(tokens, token_to_id)",
+      "这次调用的输入与输出",
+      "输入：token 列表、ID 字典。\n处理：逐个查找并收集。\n返回：[0,2,3]",
+      "def 定义函数；\n括号调用函数；\nreturn 返回计算结果。",
+      "result 接收返回值；ids 是函数内创建的局部变量。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 9,
+    "kind": "returns",
+    "title": "返回多个结果：元组、解包与下划线",
+    "subtitle": "一条调用可以返回多个对象；左侧用同样数量的名字分别接收。",
+    "section": "Python 阅读基础",
+    "notes": "value_and_length返回(total,count)，使用total,count=...解包。a,b=Scaler等后续不混淆。context,_=attention中下划线也是普通变量名，习惯表示后续不用的返回项；need_weights=False时第二项为None。",
+    "example": "",
+    "minutes": 1,
+    "source": [
+      "code/basics.py",
+      "value_and_length"
+    ],
+    "notebook_cell": 7,
+    "source_line": 27,
+    "source_label": "basics.py:27 · value_and_length",
+    "visible_text": [
+      "def value_and_length(values):",
+      "    total = sum(values)",
+      "    count = len(values)",
+      "    return total, count",
+      "",
+      "total, count = value_and_length([0, 2, 3])",
+      "返回一个元组：\n(5, 3)",
+      "解包后：\ntotal=5\ncount=3",
+      "context, _ = self.attention(...)",
+      "_ 也是一个变量名；通常表示接收了这个返回项，但后续不使用它。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 10,
+    "kind": "python_class",
+    "title": "类、实例与 self：每个对象保存自己的状态",
+    "subtitle": "__init__ 初始化新实例，self 指向当前实例；方法读取这个实例保存的属性。",
+    "section": "Python 阅读基础",
+    "notes": "Scaler(2)与Scaler(3)是两个对象，factor各自独立，apply(4)得到8与12。a.apply(4)调用时Python将a自动传给self。factor是普通整数属性，不是可训练参数。后续用nn.Module为层和参数增加注册管理。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "Scaler"
+    ],
+    "notebook_cell": 8,
+    "source_line": 33,
+    "source_label": "basics.py:33 · Scaler",
+    "visible_text": [
+      "class Scaler:",
+      "    def __init__(self, factor):",
+      "        self.factor = factor",
+      "",
+      "    def apply(self, value):",
+      "        return value * self.factor",
+      "a = Scaler(2)",
+      "b = Scaler(3)",
+      "a.apply(4)  # 8",
+      "b.apply(4)  # 12",
+      "a、b 是两个实例，各自保存 factor。调用 a.apply(4) 时，self 指向 a。",
+      "神经网络使用 nn.Module 组织层和参数；self 仍然指向当前实例。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 11,
     "kind": "objects",
     "title": "程序里的数据、参数与计算",
     "subtitle": "输入决定本次算什么，参数决定怎样算；一次前向计算产生新的中间结果。",
     "section": "完整程序",
     "notes": "用 inputs、model.parameters()、logits 和 loss 区分对象。输入与激活不是参数；同一套权重被所有位置和样本共享。介绍 model.py、train.py、infer.py 三个入口。",
     "example": "我喜欢喝",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "TinyTransformer"
+    ],
+    "notebook_cell": 1,
+    "source_line": 51,
+    "source_label": "model.py:51 · TinyTransformer",
     "visible_text": [
       "对象",
       "程序表示",
@@ -55,7 +371,7 @@
       "每次前向重新计算",
       "损失与梯度",
       "loss / parameter.grad",
-      "标量 loss；梯度与参数同形状",
+      "loss 是标量；\n梯度与参数同形",
       "前向计算损失；\n反向计算梯度",
       "课堂词表：0 我 / 1 你 / 2 喜欢 / 3 喝 / 4 茶 / 5 牛奶 / 6 <eos>",
       "model.py 定义模型；train.py 更新参数；infer.py 加载参数并生成文本。"
@@ -63,14 +379,21 @@
     "formulas": []
   },
   {
-    "page": 3,
+    "page": 12,
     "kind": "tensor",
     "title": "张量：把数字组织成可计算的数据",
     "subtitle": "标量、向量、矩阵和批量序列，都由 Tensor 的形状描述。",
     "section": "张量与运算",
     "notes": "按 0、1、2、3 维展示具体数值；一个 token 的表示对应最后一维，batch 与时间是独立轴。shape 是每个轴的长度，而不是参数量。",
     "example": "",
-    "minutes": 3,
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "first_program"
+    ],
+    "notebook_cell": 9,
+    "source_line": 6,
+    "source_label": "basics.py:6 · first_program",
     "visible_text": [
       "对象",
       "具体例子",
@@ -99,14 +422,21 @@
     "formulas": []
   },
   {
-    "page": 4,
+    "page": 13,
     "kind": "dtype",
     "title": "token ID 是整数，向量和权重是浮点数",
     "subtitle": "Python 列表保存元素；PyTorch 张量还带有 dtype、shape 和数值运算规则。",
     "section": "张量与运算",
     "notes": "展示 long ID 与 float32 向量；ID 仅用于索引，不能直接当作语义大小。区分 Python list 的加法拼接与 Tensor 的逐元素加法。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "training_batch"
+    ],
+    "notebook_cell": 9,
+    "source_line": 28,
+    "source_label": "model.py:28 · training_batch",
     "visible_text": [
       "ID：查表地址",
       "ids = torch.tensor(",
@@ -132,7 +462,44 @@
     "formulas": []
   },
   {
-    "page": 5,
+    "page": 14,
+    "kind": "device",
+    "title": "读取张量信息与结果：shape、dtype、device",
+    "subtitle": "shape 描述组织方式，dtype 描述元素类型，device 描述张量所在的计算设备。",
+    "section": "张量与运算",
+    "notes": "课堂固定CPU。x.to('cpu')返回目标设备上的张量，应保留返回结果；模型.to(device)与输入.to(device)配套。item只适用于单元素张量，tolist转换为Python数值或嵌套列表；两者用于查看结果。",
+    "example": "",
+    "minutes": 1,
+    "source": [
+      "code/basics.py",
+      "main"
+    ],
+    "notebook_cell": 10,
+    "source_line": 69,
+    "source_label": "basics.py:69 · main",
+    "visible_text": [
+      "x = torch.tensor([[1., 2.], [3., 4.]])",
+      "x = x.to(\"cpu\")",
+      "total = x.sum()",
+      "number = total.item()",
+      "values = x.tolist()",
+      "表达式",
+      "本例结果",
+      "x.shape",
+      "[2,2]",
+      "x.dtype",
+      "torch.float32",
+      "x.device",
+      "cpu",
+      "total.item()",
+      "10.0",
+      "item() 取出单元素张量中的一个 Python 数值；tolist() 得到 Python 列表。",
+      "本课统一使用 CPU；迁移设备时，模型参数与参与运算的输入应放在相容设备上。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 15,
     "kind": "index",
     "title": "索引：取一条样本，或取最后一个位置",
     "subtitle": "冒号保留该轴，整数索引取出一项；生成时要保留 batch 维。",
@@ -140,6 +507,13 @@
     "notes": "inputs 为 2×4，hidden 为 2×4×16。解释 ids[0]、ids[:,-1]、hidden[:,-1,:] 的轴变化；-1 表示最后一项。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/model.py",
+      "generate"
+    ],
+    "notebook_cell": 11,
+    "source_line": 73,
+    "source_label": "model.py:73 · generate",
     "visible_text": [
       "训练输入 ids：[B,T] = [2,4]",
       "样本",
@@ -167,7 +541,80 @@
     "formulas": []
   },
   {
-    "page": 6,
+    "page": 16,
+    "kind": "axes",
+    "title": "dim 与 reshape：指定计算轴，重新组织形状",
+    "subtitle": "dim 指定沿哪个轴计算；reshape 保持元素次序与总数，只改变形状。",
+    "section": "张量与运算",
+    "notes": "x=[[1,2,3],[4,5,6]]。sum(dim=0)跨两行相加得[5,7,9]；sum(dim=1)每行求和得[6,15]；dim=-1表示最后一轴。reshape(-1)自动推算为6，reshape(3,2)保留元素顺序。区分索引-1、dim=-1和reshape里的-1。",
+    "example": "",
+    "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "axes_example"
+    ],
+    "notebook_cell": 12,
+    "source_line": 48,
+    "source_label": "basics.py:48 · axes_example",
+    "visible_text": [
+      "x = torch.tensor([[1, 2, 3], [4, 5, 6]])",
+      "表达式",
+      "实际结果",
+      "含义",
+      "x.sum(dim=0)",
+      "[5,7,9]",
+      "跨行求和，得到每列之和",
+      "x.sum(dim=1)",
+      "[6,15]",
+      "跨列求和，得到每行之和",
+      "x.reshape(-1)",
+      "[1,2,3,4,5,6]",
+      "根据元素总数推算长度为 6",
+      "x.reshape(3,2)",
+      "[[1,2],[3,4],[5,6]]",
+      "保留元素次序，组织成三行两列",
+      "dim=-1 指最后一轴；索引 -1 取最后一项；reshape 中的 -1 表示自动推算。"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 17,
+    "kind": "broadcast",
+    "title": "广播：同一组分量加到多行",
+    "subtitle": "运算从最后一轴对齐形状；对应长度相同，或其中一个长度为 1，才能扩展计算。",
+    "section": "张量与运算",
+    "notes": "x=[2,2]、offset=[2]，逐行加[10,20]得[[11,22],[13,24]]。广播不要求手动复制数据。连接位置向量[4,16]加到[2,4,16]，最左缺失轴视为1；不要把这种扩展解释成创建新的可学习参数。",
+    "example": "",
+    "minutes": 1,
+    "source": [
+      "code/basics.py",
+      "broadcast_example"
+    ],
+    "notebook_cell": 13,
+    "source_line": 54,
+    "source_label": "basics.py:54 · broadcast_example",
+    "visible_text": [
+      "x = torch.tensor([[1., 2.], [3., 4.]])",
+      "offset = torch.tensor([10., 20.])",
+      "y = x + offset",
+      "实际输出",
+      "[[11., 22.],",
+      " [13., 24.]]",
+      "第一行：[1,2] + [10,20]；第二行：[3,4] + [10,20]。",
+      "对象",
+      "对齐后的形状",
+      "相加结果",
+      "本页示例",
+      "[2,2] + [1,2]",
+      "[2,2]",
+      "内容向量 + 位置向量",
+      "[2,4,16] + [1,4,16]",
+      "[2,4,16]"
+    ],
+    "formulas": []
+  },
+  {
+    "page": 18,
     "kind": "multiply",
     "title": "矩阵乘法与逐元素乘法",
     "subtitle": "@ 组合行与列，* 只将对应位置相乘；它们计算的是不同结果。",
@@ -175,6 +622,13 @@
     "notes": "两组明确 2×2 矩阵，同时给出 @ 与 * 的结果。逐项算左上角，避免把 Attention 点积和 SwiGLU 门控乘法混淆。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "matrix_products"
+    ],
+    "notebook_cell": 14,
+    "source_line": 60,
+    "source_label": "basics.py:60 · matrix_products",
     "visible_text": [
       "A = [[1,2], [3,4]]    B = [[5,6], [7,8]]",
       "矩阵乘法：A @ B",
@@ -190,14 +644,21 @@
     "formulas": []
   },
   {
-    "page": 7,
+    "page": 19,
     "kind": "transpose",
-    "title": "转置：让 Q 与 K 的特征维相遇",
+    "title": "转置：对齐 Q/K 点积的特征维",
     "subtitle": "批量矩阵乘法保留前面的维度，最后两个维度按矩阵乘法规则计算。",
     "section": "张量与运算",
     "notes": "以一个注意力头的 Q/K 为例：[B,T,d_h]=[2,4,8]，2 是 batch。K.transpose(-2,-1) 后为 [2,8,4]，结果 [2,4,4]。完整模型有两个头，合在一起为 [B,H,T,d_h]=[2,2,4,8]，每个头独立按相同规则计算。此页全1张量用于核对形状，实际Q/K由投影生成。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/basics.py",
+      "matrix_products"
+    ],
+    "notebook_cell": 14,
+    "source_line": 60,
+    "source_label": "basics.py:60 · matrix_products",
     "visible_text": [
       "以一组单头 Q/K 为例：2 条样本，每条 4 个位置，每个匹配向量 8 维。",
       "Q",
@@ -221,7 +682,7 @@
     "formulas": []
   },
   {
-    "page": 8,
+    "page": 20,
     "kind": "parameter",
     "title": "参数：模型中需要被学习的张量",
     "subtitle": "nn.Parameter 赋给 nn.Module 的属性后，会被登记为模型参数。",
@@ -229,6 +690,13 @@
     "notes": "比较 Parameter 属性与普通 Tensor 属性；展示 named_parameters、requires_grad 和初始 grad=None。requires_grad=True 的普通张量也能求梯度，但不会仅凭这个标志自动注册到模型。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/basics.py",
+      "Example"
+    ],
+    "notebook_cell": 15,
+    "source_line": 41,
+    "source_label": "basics.py:41 · Example",
     "visible_text": [
       "class Example(nn.Module):",
       "    def __init__(self):",
@@ -246,7 +714,7 @@
     "formulas": []
   },
   {
-    "page": 9,
+    "page": 21,
     "kind": "linear",
     "title": "Linear：权重按 [输出宽度, 输入宽度] 存储",
     "subtitle": "nn.Linear(2,4) 把每个二维向量映射成四维向量，不改变前面的 batch 与时间轴。",
@@ -254,6 +722,13 @@
     "notes": "用第四课 W1 的转置设置 Linear.weight，bias=False。代码中的 weight=[4,2]，数学行向量计算为 u@weight.T；输出 [1,-1,-2,2]。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/examples.py",
+      "make_ffn"
+    ],
+    "notebook_cell": 15,
+    "source_line": 24,
+    "source_label": "examples.py:24 · make_ffn",
     "visible_text": [
       "layer = nn.Linear(2, 4, bias=False)",
       "with torch.no_grad():",
@@ -263,21 +738,28 @@
       "数学 W1：[2,4]\nPyTorch weight：[4,2]\nbias=False：没有偏置",
       "U = [[1., -2.]]",
       "y = [[1., -1., -2., 2.]]",
-      "no_grad 中载入手算权重。"
+      "with no_grad()：\n赋值过程不记录求导。"
     ],
     "formulas": [
       "y=xW^{\\mathsf{T}}+b,\\quad x:[1,2],\\ W:[4,2],\\ y:[1,4]"
     ]
   },
   {
-    "page": 10,
+    "page": 22,
     "kind": "ffn",
     "title": "第四课 FFN：同一组权重，得到同一结果",
     "subtitle": "升维、ReLU、下投影，对应 Linear、ReLU、Linear 三次调用。",
     "section": "层与模型",
     "notes": "沿用 u=[1,-2]、W1=[2,4]、W2=[4,2]、零偏置；结果 [1,2]。样例 make_ffn 已在 no_grad 中载入相同矩阵，防止把默认随机初始化当成手算权重。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/examples.py",
+      "make_ffn"
+    ],
+    "notebook_cell": 16,
+    "source_line": 24,
+    "source_label": "examples.py:24 · make_ffn",
     "visible_text": [
       "输入 U",
       "[1,-2]",
@@ -296,7 +778,7 @@
     "formulas": []
   },
   {
-    "page": 11,
+    "page": 23,
     "kind": "module",
     "title": "用 nn.Module 把层组织成一个模型",
     "subtitle": "__init__ 创建子层，forward 规定数据经过这些层的顺序。",
@@ -304,6 +786,13 @@
     "notes": "完整展示 TinyFFN 类。解释 self、super().__init__、__init__ 与 forward 的区别；model(x) 触发前向调用，不是更新权重。up/down 的权重自动被父模型发现。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/examples.py",
+      "TinyFFN"
+    ],
+    "notebook_cell": 16,
+    "source_line": 11,
+    "source_label": "examples.py:11 · TinyFFN",
     "visible_text": [
       "class TinyFFN(nn.Module):",
       "    def __init__(self):",
@@ -317,7 +806,7 @@
       "        h = self.activation(a)",
       "        return self.down(h)",
       "创建模型",
-      "ffn = TinyFFN()\n创建并登记子层。",
+      "ffn = TinyFFN()\n创建并登记子层；\n参数随实例保留。",
       "执行前向",
       "y = ffn(U)\n按 forward 的顺序计算。",
       "参数由优化器更新。"
@@ -325,7 +814,7 @@
     "formulas": []
   },
   {
-    "page": 12,
+    "page": 24,
     "kind": "embedding",
     "title": "Embedding：按 ID 查表，再加上位置向量",
     "subtitle": "内容表与位置表都可训练；相加后仍然为每个位置保留一个 D 维向量。",
@@ -333,6 +822,13 @@
     "notes": "课堂编码为固定词表最长匹配，不重新训练 BPE。两条序列长 4，token 表 [7,16]，位置表 [16,16]，positions=[0,1,2,3]；位置向量 [4,16] 向 batch 维广播。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/model.py",
+      "TinyTransformer.forward"
+    ],
+    "notebook_cell": 17,
+    "source_line": 60,
+    "source_label": "model.py:60 · TinyTransformer.forward",
     "visible_text": [
       "对象",
       "形状",
@@ -352,14 +848,21 @@
     "formulas": []
   },
   {
-    "page": 13,
+    "page": 25,
     "kind": "model",
     "title": "完整模型：层与参数都能逐一定位",
     "subtitle": "7 个 token、16 维表示、2 个注意力头、1 个 Block，共 2743 个参数。",
     "section": "完整前向",
     "notes": "展示 TinyTransformer 中的层定义与参数清单。Block=[2224]、两个 Embedding=[368]、最终 Norm=[32]、LM Head=[119] 合计 2743。课堂模型使用 ReLU 与可学习位置表，与前课已介绍的结构对应。",
     "example": "",
-    "minutes": 3,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "TinyTransformer.__init__"
+    ],
+    "notebook_cell": 18,
+    "source_line": 52,
+    "source_label": "model.py:52 · TinyTransformer.__init__",
     "visible_text": [
       "TinyTransformer.__init__ 中的子层",
       "self.token_embedding = nn.Embedding(7, 16)",
@@ -384,7 +887,7 @@
     "formulas": []
   },
   {
-    "page": 14,
+    "page": 26,
     "kind": "forward",
     "title": "forward：从 ID 序列得到每个位置的词表分数",
     "subtitle": "输入 [B,T]，中间表示 [B,T,D]，输出 logits 为 [B,T,V]。",
@@ -392,6 +895,13 @@
     "notes": "按源码逐行追踪 TinyTransformer.forward；token 与 position 相加，经过 Block，再最终 Norm，最后 LM Head。明确模型本体返回 logits，Softmax 与解码在生成端处理。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/model.py",
+      "TinyTransformer.forward"
+    ],
+    "notebook_cell": 18,
+    "source_line": 60,
+    "source_label": "model.py:60 · TinyTransformer.forward",
     "visible_text": [
       "def forward(self, ids):",
       "    positions = torch.arange(ids.shape[1], device=ids.device)",
@@ -414,7 +924,7 @@
     "formulas": []
   },
   {
-    "page": 15,
+    "page": 27,
     "kind": "block",
     "title": "Block：两次子层计算，两次残差相加",
     "subtitle": "注意力读取可见上下文，FFN 分别处理各位置；两次相加都保留 D 维接口。",
@@ -422,6 +932,13 @@
     "notes": "展示 Block.forward 的核心 5 行及形状。attention(u,u,u) 三个输入相同是自注意力的来源，内部仍有不同的 Q/K/V 投影权重。2头各宽8；拼接输出投影后恢复16。mask 构造在下一页。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/model.py",
+      "Block.forward"
+    ],
+    "notebook_cell": 18,
+    "source_line": 42,
+    "source_label": "model.py:42 · Block.forward",
     "visible_text": [
       "Block.forward 的核心计算",
       "u = self.norm1(x)",
@@ -440,14 +957,21 @@
     "formulas": []
   },
   {
-    "page": 16,
+    "page": 28,
     "kind": "mask",
     "title": "因果 mask：每个位置只能读取自身和前文",
     "subtitle": "在 nn.MultiheadAttention 的布尔 attn_mask 中，True 表示该连接被屏蔽。",
     "section": "完整前向",
     "notes": "以4位置上三角矩阵解释 bool mask，行是 query，列是 key。此接口 True=禁止；不要推广到所有PyTorch接口。实际更换最后一个输入，核对前三位置 logits 不变，验证无未来信息泄漏。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "Block.forward"
+    ],
+    "notebook_cell": 19,
+    "source_line": 42,
+    "source_label": "model.py:42 · Block.forward",
     "visible_text": [
       "4 个位置：行是 query，列是 key",
       "query / key",
@@ -487,7 +1011,7 @@
     "formulas": []
   },
   {
-    "page": 17,
+    "page": 29,
     "kind": "inference",
     "title": "推理：取最后位置，得到下一 token 概率",
     "subtitle": "已训练模型输入“我喜欢喝”，得到 [1,3,7] 的 logits；最后一行用于续写。",
@@ -495,6 +1019,13 @@
     "notes": "使用随课 checkpoint，展示7词表分数与概率，茶概率0.9957。解释 logits[:,-1,:] 为 [1,7]，softmax(dim=-1) 对词表轴归一化。argmax 为贪心选择。",
     "example": "我喜欢喝",
     "minutes": 2,
+    "source": [
+      "code/model.py",
+      "generate"
+    ],
+    "notebook_cell": 20,
+    "source_line": 73,
+    "source_label": "model.py:73 · generate",
     "visible_text": [
       "logits = trained(ids)",
       "last = logits[:, -1, :]",
@@ -530,14 +1061,21 @@
     "formulas": []
   },
   {
-    "page": 18,
+    "page": 30,
     "kind": "generation",
     "title": "自回归：预测一次，追加一个 ID，再算一次",
     "subtitle": "新 token 成为下一步输入的一部分；生成结束标记 <eos> 后停止。",
     "section": "推理与生成",
     "notes": "展示两步真实 trace：我喜欢喝→茶、我喜欢喝茶→EOS，T从3变4。torch.cat dim=1追加时间轴。max_new_tokens 限制循环；课堂完整前缀重算，无KV cache。完整实现见 model.generate。",
     "example": "我喜欢喝",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "generate"
+    ],
+    "notebook_cell": 20,
+    "source_line": 73,
+    "source_label": "model.py:73 · generate",
     "visible_text": [
       "步骤",
       "本次输入",
@@ -556,19 +1094,26 @@
       "ids = torch.cat([ids, next_id], dim=1)",
       "if next_id.item() == EOS_ID:",
       "    break",
-      "循环每次追加一个 ID；完整函数还设置生成步数与最大上下文长度。"
+      "keepdim=True 保留 [B,1]；cat(dim=1) 把新 ID 追加到序列轴。"
     ],
     "formulas": []
   },
   {
-    "page": 19,
+    "page": 31,
     "kind": "targets",
     "title": "训练样本：把一句话错开一位",
     "subtitle": "输入当前位置，目标是它后面的 token；同一条序列提供多个监督位置。",
     "section": "训练与梯度",
     "notes": "两条等长样本，无需padding；full=[2,5]，输入full[:,:-1]=[2,4]，目标full[:,1:]=[2,4]。我/你提供不同上下文，分别学茶/牛奶。两句数据用于记忆与流程核对，不当成泛化验证。",
     "example": "",
-    "minutes": 3,
+    "minutes": 2,
+    "source": [
+      "code/model.py",
+      "training_batch"
+    ],
+    "notebook_cell": 21,
+    "source_line": 28,
+    "source_label": "model.py:28 · training_batch",
     "visible_text": [
       "原句：我 / 喜欢 / 喝 / 茶 / <eos>",
       "任务",
@@ -594,7 +1139,7 @@
     "formulas": []
   },
   {
-    "page": 20,
+    "page": 32,
     "kind": "loss",
     "title": "交叉熵：目标 token 的概率越高，损失越小",
     "subtitle": "训练使用所有位置的原始 logits，平均计算 2×4=8 个预测任务的损失。",
@@ -602,6 +1147,13 @@
     "notes": "解释展平将 [2,4,7] 变 [8,7]，targets变[8]且次序相同。CrossEntropyLoss内部包含log_softmax，不先外部softmax；损失为平均负对数目标概率。初始loss来自随机模型1.847409。",
     "example": "",
     "minutes": 2,
+    "source": [
+      "code/train.py",
+      "train"
+    ],
+    "notebook_cell": 21,
+    "source_line": 16,
+    "source_label": "train.py:16 · train",
     "visible_text": [
       "目标概率为 0.1，单位置损失约 2.303；提高到 0.9，损失约 0.105。",
       "loss_fn = nn.CrossEntropyLoss()",
@@ -618,14 +1170,21 @@
     ]
   },
   {
-    "page": 21,
+    "page": 33,
     "kind": "backward",
     "title": "backward：从一个标量 loss 求出参数梯度",
     "subtitle": "计算图记录运算关系；反向传播按链式法则求导，不修改参数值。",
     "section": "训练与梯度",
     "notes": "L=(w-3)^2,w=1，loss4，梯度-4。w.grad初始None、backward后-4、w仍1。对矩阵参数grad形状与参数相同，同一参数在各样本与位置的贡献累积。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/examples.py",
+      "gradient_example"
+    ],
+    "notebook_cell": 22,
+    "source_line": 32,
+    "source_label": "examples.py:32 · gradient_example",
     "visible_text": [
       "w = nn.Parameter(torch.tensor(1.0))",
       "loss = (w - 3) ** 2",
@@ -647,14 +1206,21 @@
     ]
   },
   {
-    "page": 22,
+    "page": 34,
     "kind": "step",
     "title": "step：优化器使用梯度更新参数",
     "subtitle": "SGD 按 w←w−ηg 更新；下一次 loss 必须用更新后的参数重新计算。",
     "section": "训练与梯度",
     "notes": "延续同一个标量，lr0.1，w1→1.4，loss4→2.56。step不会清空梯度，zero_grad在下一次backward前清理，默认可能置None。保存的旧loss张量数值仍4。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/examples.py",
+      "gradient_example"
+    ],
+    "notebook_cell": 22,
+    "source_line": 32,
+    "source_label": "examples.py:32 · gradient_example",
     "visible_text": [
       "SGD 按 w←w-ηg 更新；下一次 loss 必须用更新后的参数重新计算。",
       "optimizer = torch.optim.SGD([w], lr=0.1)",
@@ -680,14 +1246,21 @@
     ]
   },
   {
-    "page": 23,
+    "page": 35,
     "kind": "loop",
     "title": "训练循环：每次更新都重新计算预测与损失",
     "subtitle": "一次训练步包含清理梯度、前向、损失、反向和参数更新。",
     "section": "训练与梯度",
     "notes": "展示与train.py相同SGD0.2与300步循环。每步使用同一批2条样本和8监督位置，model.train()设置训练模式；不是只在循环外算一次loss。",
     "example": "",
-    "minutes": 3,
+    "minutes": 2,
+    "source": [
+      "code/train.py",
+      "train"
+    ],
+    "notebook_cell": 23,
+    "source_line": 16,
+    "source_label": "train.py:16 · train",
     "visible_text": [
       "model.train()",
       "optimizer = torch.optim.SGD(model.parameters(), lr=0.2)",
@@ -704,14 +1277,21 @@
     "formulas": []
   },
   {
-    "page": 24,
+    "page": 36,
     "kind": "training",
     "title": "训练结果：损失下降，参数确实发生变化",
     "subtitle": "固定随机种子，SGD 学习率 0.2；两条样本重复训练 300 步。",
     "section": "训练与梯度",
     "notes": "曲线展示记录点，初始loss1.8474，最后更新后0.001887；step300记录是最后更新前0.001895。展示lm_head.weight[4,0]的第一次SGD更新，明确这是矩阵中的一个元素。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/train.py",
+      "train"
+    ],
+    "notebook_cell": 23,
+    "source_line": 16,
+    "source_label": "train.py:16 · train",
     "visible_text": [
       "实际记录的训练损失",
       "0",
@@ -742,14 +1322,21 @@
     "formulas": []
   },
   {
-    "page": 25,
+    "page": 37,
     "kind": "after",
     "title": "同一个输入，训练前后的预测不同",
     "subtitle": "训练改变参数；输入编码、模型结构和贪心选择规则保持相同。",
     "section": "运行与复现",
     "notes": "对我喜欢喝，随机初始茶概率0.210745→0.995652；生成我喜欢喝茶和你喜欢喝牛奶。这里展示训练样本上的学习结果，泛化需要另准备测试集。",
     "example": "我喜欢喝",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "generate"
+    ],
+    "notebook_cell": 24,
+    "source_line": 73,
+    "source_label": "model.py:73 · generate",
     "visible_text": [
       "固定输入：我 / 喜欢 / 喝；比较同一个下一 token 分布",
       "候选 token",
@@ -770,14 +1357,21 @@
     "formulas": []
   },
   {
-    "page": 26,
+    "page": 38,
     "kind": "modes",
     "title": "eval 与 inference_mode 负责不同的事情",
     "subtitle": "模式切换影响模块行为；梯度开关决定是否记录用于求导的运算。",
     "section": "运行与复现",
     "notes": "model.train/eval管理Dropout等模块的行为，eval本身不冻结参数；inference_mode停止本段梯度记录，不自动切eval。课堂Dropout=0，但API职责仍需分清。训练需要grad，推理两者配合。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "generate"
+    ],
+    "notebook_cell": 24,
+    "source_line": 73,
+    "source_label": "model.py:73 · generate",
     "visible_text": [
       "操作",
       "负责什么",
@@ -802,14 +1396,21 @@
     "formulas": []
   },
   {
-    "page": 27,
+    "page": 39,
     "kind": "save",
     "title": "保存与加载：恢复参数后再运行同一个模型",
     "subtitle": "权重、模型配置和 token ID 的对应关系，需要一起保存并正确恢复。",
     "section": "运行与复现",
     "notes": "展示save_checkpoint字典与load_checkpoint：config、vocab、state_dict；weights_only加载CPU，创建模型再load_state_dict。验证加载前后相同输入logits完全相同，区别于只保存生成文本。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/model.py",
+      "save_checkpoint"
+    ],
+    "notebook_cell": 25,
+    "source_line": 97,
+    "source_label": "model.py:97 · save_checkpoint",
     "visible_text": [
       "torch.save({",
       "    \"config\": CONFIG,",
@@ -825,14 +1426,21 @@
     "formulas": []
   },
   {
-    "page": 28,
+    "page": 40,
     "kind": "run",
     "title": "独立运行：训练、加载、生成",
     "subtitle": "从仓库根目录运行两条命令，得到可保存、可重新加载的 Transformer 权重。",
     "section": "运行与复现",
     "notes": "运行train.py默认输出outputs/trained.pt，再infer.py明确使用这个文件。默认infer加载assets随课权重，两种用途在教案说明。课后改两条训练句的饮品对应，重新训练观察参数学习；仅运行词表内文本。",
     "example": "",
-    "minutes": 2,
+    "minutes": 1,
+    "source": [
+      "code/infer.py",
+      "main"
+    ],
+    "notebook_cell": 25,
+    "source_line": 13,
+    "source_label": "infer.py:13 · main",
     "visible_text": [
       "python class5/code/train.py",
       "python class5/code/infer.py \\",

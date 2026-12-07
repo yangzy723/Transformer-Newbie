@@ -62,12 +62,13 @@ python3 class1/code/lesson.py
 
 ## 第五节课：用 PyTorch 运行 Transformer
 
-**28 页，60 分钟。** 学习张量、矩阵运算、可训练参数与模型类，再用同一个小型因果 Transformer 完成推理、训练、自回归生成与权重保存。
+**40 页，约60分钟讲授，逐行跟练另留约20分钟。** 从 Python 与 PyTorch 的关系、安装运行和基本语法开始，再学习张量、矩阵、参数与模型类，用同一个小型因果 Transformer 完成推理、训练、自回归生成与权重保存。
 
 从 **[class5 教学入口](class5/README.md)** 开始：
 
-- [28 页课堂 PPT](class5/class5_pytorch.pptx) / [PDF](class5/class5_pytorch.pdf)
-- [14 个已执行代码单元的 Notebook](class5/demo.ipynb)
+- [40 页课堂 PPT](class5/class5_pytorch.pptx) / [PDF](class5/class5_pytorch.pdf)
+- [25 个已执行代码单元的 Notebook](class5/demo.ipynb)
+- [Python / PyTorch 详解](class5/python_pytorch_reference.md) / [基础短例](class5/code/basics.py)
 - [逐页教案](class5/teacher_guide.md) / [知识代码对照](class5/knowledge_code_map.md)
 - [整套预览](class5/assets/slides_preview.jpg)
 - [模型](class5/code/model.py) / [训练](class5/code/train.py) / [推理](class5/code/infer.py)

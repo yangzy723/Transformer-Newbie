@@ -1,6 +1,6 @@
 # 第五课：用 PyTorch 运行 Transformer
 
-28 页，60 分钟。正文来自 PPT 的同一排版源；数值来自实际训练和推理。
+40 页，60 分钟讲授，完整跟练另留约20分钟。正文来自 PPT 的同一排版源；数值来自实际训练和推理。
 
 
 ## 01 · 用 PyTorch 运行一个 Transformer
@@ -37,8 +37,330 @@ Norm · Attention · FFN
 
 模型仅 2743 个参数，可在 CPU 上完成训练和生成。
 
+**代码对应**：Notebook 单元 1；[generate](code/model.py#L73)。
 
-## 02 · 程序里的数据、参数与计算
+
+## 02 · Python、PyTorch 与 Transformer 的关系
+
+Python 是编程语言，PyTorch 是深度学习框架，Transformer 是用框架实现的模型架构。
+
+层级
+
+它是什么
+
+本课怎样使用
+
+Python
+
+编程语言：变量、函数、类和流程控制
+
+用 Python 文件描述数据与计算步骤
+
+PyTorch
+
+深度学习框架；在 Python 中 import torch
+
+提供 Tensor、层、求导和优化器
+
+Transformer
+
+架构：组合注意力、FFN 与 Norm
+
+用 nn.Module 组织成可运行的模型
+
+模型参数
+
+训练得到的具体数值
+
+保存为 .pt 文件，加载后用于推理
+
+写程序需要语言，计算与训练使用框架，模型结构决定这些运算怎样组合。
+
+**代码对应**：Notebook 单元 2；[first_program](code/basics.py#L6)。
+
+
+## 03 · PyTorch 提供哪些工具
+
+张量保存与计算数据，nn 组织模型，Autograd 求梯度，optim 更新参数。
+
+工具
+
+负责的工作
+
+课堂代码
+
+torch.Tensor
+
+保存向量、矩阵与批量数据；执行数值运算
+
+x = torch.tensor(...)
+
+torch.nn
+
+提供层，并管理模型中的子层与参数
+
+layer = nn.Linear(2, 4)
+
+Autograd
+
+根据前向计算关系，自动计算梯度
+
+loss.backward()
+
+torch.optim
+
+根据梯度更新已登记的参数
+
+optimizer.step()
+
+import torch
+
+from torch import nn
+
+nn 是导入后的简称：
+nn.Linear 就是 torch.nn.Linear。
+
+**代码对应**：Notebook 单元 2；[train](code/train.py#L16)。
+
+
+## 04 · 运行第一段 PyTorch 程序
+
+终端负责启动 Python；Python 文件中的 import 加载已经安装的包。
+
+终端：安装依赖，或启动一个 Python 文件
+
+python -m pip install -r class5/requirements.txt
+
+python class5/code/basics.py
+
+Python 文件或 Notebook 单元
+
+import torch
+
+x = torch.tensor([[1., 2.], [3., 4.]])
+
+print(x + 1)
+
+实际输出
+
+tensor([[2., 3.],
+
+        [4., 5.]])
+
+**代码对应**：Notebook 单元 2；[first_program](code/basics.py#L6)。
+
+
+## 05 · 读一行代码：名字、属性、调用与关键字
+
+等号绑定名字，点号访问属性，括号执行调用，关键字参数说明本次调用的选项。
+
+layer = nn.Linear(
+
+    in_features=2, out_features=4, bias=False
+
+)
+
+写法
+
+含义
+
+同类例子
+
+layer = ...
+
+把创建的对象绑定到名字 layer
+
+loss = loss_fn(logits, targets)
+
+nn.Linear(...)
+
+找到 Linear，并调用它创建一层
+
+torch.tensor(...) 创建张量
+
+bias=False
+
+False 为布尔值，表示关闭偏置
+
+lr=0.2 指定学习率
+
+layer.weight / layer(x)
+
+前者取属性，后者执行计算
+
+x.shape 是属性；x.numel() 是方法
+
+**代码对应**：Notebook 单元 3；[TinyFFN.__init__](code/examples.py#L12)。
+
+
+## 06 · 列表与字典：保存顺序，建立 token 到 ID 的对应
+
+列表按位置取元素；字典按键查值。模型中的 token ID 使用固定词表编号。
+
+列表保存顺序；字典建立查找关系
+
+tokens = ["我", "喜欢", "喝"]
+
+token_to_id = {"我": 0, "喜欢": 2, "喝": 3}
+
+first_token = tokens[0]
+
+first_id = token_to_id[first_token]
+
+具体结果
+
+tokens[0] → "我"
+first_id → 0
+len(tokens) → 3
+
+写法
+
+作用
+
+本课用途
+
+tokens[:2]
+
+取前两项，右边界不包含在内
+
+构造序列片段
+
+ids.append(3)
+
+把一个值追加到列表末尾
+
+收集每个 token 对应的 ID
+
+**代码对应**：Notebook 单元 4；[tokens_to_ids](code/basics.py#L11)。
+
+
+## 07 · for、if 与缩进：逐项执行并判断停止条件
+
+for 遍历序列，if 判断条件；缩进决定哪些语句属于同一个代码块。
+
+tokens = ["我", "喜欢", "喝", "<eos>"]
+
+ids = []
+
+for token in tokens:
+
+    if token == "<eos>":
+
+        break
+
+    ids.append(token_to_id[token])
+
+print(ids)
+
+执行到哪一步
+
+依次处理：我、喜欢、喝。
+遇到 <eos> 时退出循环。
+结果：[0,2,3]
+
+= 是赋值；== 是比较。
+缩进的语句属于上方代码块。
+
+range(3) 依次给出 0、1、2；训练循环用它控制更新次数。
+
+**代码对应**：Notebook 单元 5；[collect_until_eos](code/basics.py#L18)。
+
+
+## 08 · 函数：明确输入、处理与返回值
+
+def 定义一段可重复调用的计算；return 将结果交给调用它的位置。
+
+def tokens_to_ids(tokens, token_to_id):
+
+    ids = []
+
+    for token in tokens:
+
+        ids.append(token_to_id[token])
+
+    return ids
+
+
+
+result = tokens_to_ids(tokens, token_to_id)
+
+这次调用的输入与输出
+
+输入：token 列表、ID 字典。
+处理：逐个查找并收集。
+返回：[0,2,3]
+
+def 定义函数；
+括号调用函数；
+return 返回计算结果。
+
+result 接收返回值；ids 是函数内创建的局部变量。
+
+**代码对应**：Notebook 单元 6；[tokens_to_ids](code/basics.py#L11)。
+
+
+## 09 · 返回多个结果：元组、解包与下划线
+
+一条调用可以返回多个对象；左侧用同样数量的名字分别接收。
+
+def value_and_length(values):
+
+    total = sum(values)
+
+    count = len(values)
+
+    return total, count
+
+
+
+total, count = value_and_length([0, 2, 3])
+
+返回一个元组：
+(5, 3)
+
+解包后：
+total=5
+count=3
+
+context, _ = self.attention(...)
+
+_ 也是一个变量名；通常表示接收了这个返回项，但后续不使用它。
+
+**代码对应**：Notebook 单元 7；[value_and_length](code/basics.py#L27)。
+
+
+## 10 · 类、实例与 self：每个对象保存自己的状态
+
+__init__ 初始化新实例，self 指向当前实例；方法读取这个实例保存的属性。
+
+class Scaler:
+
+    def __init__(self, factor):
+
+        self.factor = factor
+
+
+
+    def apply(self, value):
+
+        return value * self.factor
+
+a = Scaler(2)
+
+b = Scaler(3)
+
+a.apply(4)  # 8
+
+b.apply(4)  # 12
+
+a、b 是两个实例，各自保存 factor。调用 a.apply(4) 时，self 指向 a。
+
+神经网络使用 nn.Module 组织层和参数；self 仍然指向当前实例。
+
+**代码对应**：Notebook 单元 8；[Scaler](code/basics.py#L33)。
+
+
+## 11 · 程序里的数据、参数与计算
 
 输入决定本次算什么，参数决定怎样算；一次前向计算产生新的中间结果。
 
@@ -78,7 +400,8 @@ x / h / logits
 
 loss / parameter.grad
 
-标量 loss；梯度与参数同形状
+loss 是标量；
+梯度与参数同形
 
 前向计算损失；
 反向计算梯度
@@ -87,8 +410,10 @@ loss / parameter.grad
 
 model.py 定义模型；train.py 更新参数；infer.py 加载参数并生成文本。
 
+**代码对应**：Notebook 单元 1；[TinyTransformer](code/model.py#L51)。
 
-## 03 · 张量：把数字组织成可计算的数据
+
+## 12 · 张量：把数字组织成可计算的数据
 
 标量、向量、矩阵和批量序列，都由 Tensor 的形状描述。
 
@@ -138,8 +463,10 @@ print(x.shape)
 
 [2, 2]
 
+**代码对应**：Notebook 单元 9；[first_program](code/basics.py#L6)。
 
-## 04 · token ID 是整数，向量和权重是浮点数
+
+## 13 · token ID 是整数，向量和权重是浮点数
 
 Python 列表保存元素；PyTorch 张量还带有 dtype、shape 和数值运算规则。
 
@@ -183,8 +510,51 @@ torch.float32
 
 ID 从 0 开始编号；ID=3 是查表地址，不是数值大小所代表的语义。
 
+**代码对应**：Notebook 单元 9；[training_batch](code/model.py#L28)。
 
-## 05 · 索引：取一条样本，或取最后一个位置
+
+## 14 · 读取张量信息与结果：shape、dtype、device
+
+shape 描述组织方式，dtype 描述元素类型，device 描述张量所在的计算设备。
+
+x = torch.tensor([[1., 2.], [3., 4.]])
+
+x = x.to("cpu")
+
+total = x.sum()
+
+number = total.item()
+
+values = x.tolist()
+
+表达式
+
+本例结果
+
+x.shape
+
+[2,2]
+
+x.dtype
+
+torch.float32
+
+x.device
+
+cpu
+
+total.item()
+
+10.0
+
+item() 取出单元素张量中的一个 Python 数值；tolist() 得到 Python 列表。
+
+本课统一使用 CPU；迁移设备时，模型参数与参与运算的输入应放在相容设备上。
+
+**代码对应**：Notebook 单元 10；[main](code/basics.py#L69)。
+
+
+## 15 · 索引：取一条样本，或取最后一个位置
 
 冒号保留该轴，整数索引取出一项；生成时要保留 batch 维。
 
@@ -232,8 +602,90 @@ hidden[:, -1, :]
 
 每条最后位置的向量：[2,16]
 
+**代码对应**：Notebook 单元 11；[generate](code/model.py#L73)。
 
-## 06 · 矩阵乘法与逐元素乘法
+
+## 16 · dim 与 reshape：指定计算轴，重新组织形状
+
+dim 指定沿哪个轴计算；reshape 保持元素次序与总数，只改变形状。
+
+x = torch.tensor([[1, 2, 3], [4, 5, 6]])
+
+表达式
+
+实际结果
+
+含义
+
+x.sum(dim=0)
+
+[5,7,9]
+
+跨行求和，得到每列之和
+
+x.sum(dim=1)
+
+[6,15]
+
+跨列求和，得到每行之和
+
+x.reshape(-1)
+
+[1,2,3,4,5,6]
+
+根据元素总数推算长度为 6
+
+x.reshape(3,2)
+
+[[1,2],[3,4],[5,6]]
+
+保留元素次序，组织成三行两列
+
+dim=-1 指最后一轴；索引 -1 取最后一项；reshape 中的 -1 表示自动推算。
+
+**代码对应**：Notebook 单元 12；[axes_example](code/basics.py#L48)。
+
+
+## 17 · 广播：同一组分量加到多行
+
+运算从最后一轴对齐形状；对应长度相同，或其中一个长度为 1，才能扩展计算。
+
+x = torch.tensor([[1., 2.], [3., 4.]])
+
+offset = torch.tensor([10., 20.])
+
+y = x + offset
+
+实际输出
+
+[[11., 22.],
+
+ [13., 24.]]
+
+第一行：[1,2] + [10,20]；第二行：[3,4] + [10,20]。
+
+对象
+
+对齐后的形状
+
+相加结果
+
+本页示例
+
+[2,2] + [1,2]
+
+[2,2]
+
+内容向量 + 位置向量
+
+[2,4,16] + [1,4,16]
+
+[2,4,16]
+
+**代码对应**：Notebook 单元 13；[broadcast_example](code/basics.py#L54)。
+
+
+## 18 · 矩阵乘法与逐元素乘法
 
 @ 组合行与列，* 只将对应位置相乘；它们计算的是不同结果。
 
@@ -257,8 +709,10 @@ A = [[1,2], [3,4]]    B = [[5,6], [7,8]]
 
 Attention 的 QK 匹配用矩阵乘法；SwiGLU 的两路特征用逐元素乘法。
 
+**代码对应**：Notebook 单元 14；[matrix_products](code/basics.py#L60)。
 
-## 07 · 转置：让 Q 与 K 的特征维相遇
+
+## 19 · 转置：对齐 Q/K 点积的特征维
 
 批量矩阵乘法保留前面的维度，最后两个维度按矩阵乘法规则计算。
 
@@ -298,8 +752,10 @@ batch 轴 2
 
 每个 query 与每个 key 一个分数
 
+**代码对应**：Notebook 单元 14；[matrix_products](code/basics.py#L60)。
 
-## 08 · 参数：模型中需要被学习的张量
+
+## 20 · 参数：模型中需要被学习的张量
 
 nn.Parameter 赋给 nn.Module 的属性后，会被登记为模型参数。
 
@@ -330,8 +786,10 @@ list(example.named_parameters())
 model.parameters() 提供
 交给优化器的参数。
 
+**代码对应**：Notebook 单元 15；[Example](code/basics.py#L41)。
 
-## 09 · Linear：权重按 [输出宽度, 输入宽度] 存储
+
+## 21 · Linear：权重按 [输出宽度, 输入宽度] 存储
 
 nn.Linear(2,4) 把每个二维向量映射成四维向量，不改变前面的 batch 与时间轴。
 
@@ -353,14 +811,17 @@ U = [[1., -2.]]
 
 y = [[1., -1., -2., 2.]]
 
-no_grad 中载入手算权重。
+with no_grad()：
+赋值过程不记录求导。
 
 $$
 y=xW^{\mathsf{T}}+b,\quad x:[1,2],\ W:[4,2],\ y:[1,4]
 $$
 
+**代码对应**：Notebook 单元 15；[make_ffn](code/examples.py#L24)。
 
-## 10 · 第四课 FFN：同一组权重，得到同一结果
+
+## 22 · 第四课 FFN：同一组权重，得到同一结果
 
 升维、ReLU、下投影，对应 Linear、ReLU、Linear 三次调用。
 
@@ -391,8 +852,10 @@ y = ffn.down(h)
 相同输入与权重，
 输出仍为 [1,2]。
 
+**代码对应**：Notebook 单元 16；[make_ffn](code/examples.py#L24)。
 
-## 11 · 用 nn.Module 把层组织成一个模型
+
+## 23 · 用 nn.Module 把层组织成一个模型
 
 __init__ 创建子层，forward 规定数据经过这些层的顺序。
 
@@ -421,7 +884,8 @@ class TinyFFN(nn.Module):
 创建模型
 
 ffn = TinyFFN()
-创建并登记子层。
+创建并登记子层；
+参数随实例保留。
 
 执行前向
 
@@ -430,8 +894,10 @@ y = ffn(U)
 
 参数由优化器更新。
 
+**代码对应**：Notebook 单元 16；[TinyFFN](code/examples.py#L11)。
 
-## 12 · Embedding：按 ID 查表，再加上位置向量
+
+## 24 · Embedding：按 ID 查表，再加上位置向量
 
 内容表与位置表都可训练；相加后仍然为每个位置保留一个 D 维向量。
 
@@ -463,8 +929,10 @@ x = token_vectors + position_vectors
 
 [2,4,16] + [4,16] → [2,4,16]：两条样本使用相同的位置编号 0、1、2、3。
 
+**代码对应**：Notebook 单元 17；[TinyTransformer.forward](code/model.py#L60)。
 
-## 13 · 完整模型：层与参数都能逐一定位
+
+## 25 · 完整模型：层与参数都能逐一定位
 
 7 个 token、16 维表示、2 个注意力头、1 个 Block，共 2743 个参数。
 
@@ -506,8 +974,10 @@ for name, p in model.named_parameters():
 
 合计 2743
 
+**代码对应**：Notebook 单元 18；[TinyTransformer.__init__](code/model.py#L52)。
 
-## 14 · forward：从 ID 序列得到每个位置的词表分数
+
+## 26 · forward：从 ID 序列得到每个位置的词表分数
 
 输入 [B,T]，中间表示 [B,T,D]，输出 logits 为 [B,T,V]。
 
@@ -545,8 +1015,10 @@ LM Head
 
 logits [2,4,7]
 
+**代码对应**：Notebook 单元 18；[TinyTransformer.forward](code/model.py#L60)。
 
-## 15 · Block：两次子层计算，两次残差相加
+
+## 27 · Block：两次子层计算，两次残差相加
 
 注意力读取可见上下文，FFN 分别处理各位置；两次相加都保留 D 维接口。
 
@@ -578,8 +1050,10 @@ Linear(16,32) → ReLU
 
 x、context、h 和输出都为 [B,T,16]。
 
+**代码对应**：Notebook 单元 18；[Block.forward](code/model.py#L42)。
 
-## 16 · 因果 mask：每个位置只能读取自身和前文
+
+## 28 · 因果 mask：每个位置只能读取自身和前文
 
 在 nn.MultiheadAttention 的布尔 attn_mask 中，True 表示该连接被屏蔽。
 
@@ -651,8 +1125,10 @@ True 位于严格上三角，表示禁止读取未来位置。
 
 实测：把最后一个输入从“茶”换成“牛奶”，前三个位置的 logits 保持不变。
 
+**代码对应**：Notebook 单元 19；[Block.forward](code/model.py#L42)。
 
-## 17 · 推理：取最后位置，得到下一 token 概率
+
+## 29 · 推理：取最后位置，得到下一 token 概率
 
 已训练模型输入“我喜欢喝”，得到 [1,3,7] 的 logits；最后一行用于续写。
 
@@ -718,8 +1194,10 @@ logit
 
 0.0002
 
+**代码对应**：Notebook 单元 20；[generate](code/model.py#L73)。
 
-## 18 · 自回归：预测一次，追加一个 ID，再算一次
+
+## 30 · 自回归：预测一次，追加一个 ID，再算一次
 
 新 token 成为下一步输入的一部分；生成结束标记 <eos> 后停止。
 
@@ -757,10 +1235,12 @@ if next_id.item() == EOS_ID:
 
     break
 
-循环每次追加一个 ID；完整函数还设置生成步数与最大上下文长度。
+keepdim=True 保留 [B,1]；cat(dim=1) 把新 ID 追加到序列轴。
+
+**代码对应**：Notebook 单元 20；[generate](code/model.py#L73)。
 
 
-## 19 · 训练样本：把一句话错开一位
+## 31 · 训练样本：把一句话错开一位
 
 输入当前位置，目标是它后面的 token；同一条序列提供多个监督位置。
 
@@ -806,8 +1286,10 @@ targets = full[:, 1:]
 
 另一条原句：你 / 喜欢 / 喝 / 牛奶 / <eos>；同样错开一位构造训练对。
 
+**代码对应**：Notebook 单元 21；[training_batch](code/model.py#L28)。
 
-## 20 · 交叉熵：目标 token 的概率越高，损失越小
+
+## 32 · 交叉熵：目标 token 的概率越高，损失越小
 
 训练使用所有位置的原始 logits，平均计算 2×4=8 个预测任务的损失。
 
@@ -835,8 +1317,10 @@ $$
 L=-\frac{1}{BT}\sum_{b,t}\log p_\theta\!\left(y_{b,t}\mid x_{b,\leq t}\right)
 $$
 
+**代码对应**：Notebook 单元 21；[train](code/train.py#L16)。
 
-## 21 · backward：从一个标量 loss 求出参数梯度
+
+## 33 · backward：从一个标量 loss 求出参数梯度
 
 计算图记录运算关系；反向传播按链式法则求导，不修改参数值。
 
@@ -872,8 +1356,10 @@ $$
 L=(w-3)^2,\qquad \frac{\partial L}{\partial w}=2(w-3)
 $$
 
+**代码对应**：Notebook 单元 22；[gradient_example](code/examples.py#L32)。
 
-## 22 · step：优化器使用梯度更新参数
+
+## 34 · step：优化器使用梯度更新参数
 
 SGD 按 w←w−ηg 更新；下一次 loss 必须用更新后的参数重新计算。
 
@@ -918,8 +1404,10 @@ $$
 w_{\mathrm{new}}=w_{\mathrm{old}}-\eta g=1-0.1\times(-4)=1.4
 $$
 
+**代码对应**：Notebook 单元 22；[gradient_example](code/examples.py#L32)。
 
-## 23 · 训练循环：每次更新都重新计算预测与损失
+
+## 35 · 训练循环：每次更新都重新计算预测与损失
 
 一次训练步包含清理梯度、前向、损失、反向和参数更新。
 
@@ -945,8 +1433,10 @@ for step in range(300):
 
 每次循环都是一次新的前向和反向；同一批两条样本产生 8 个位置的平均损失。
 
+**代码对应**：Notebook 单元 23；[train](code/train.py#L16)。
 
-## 24 · 训练结果：损失下降，参数确实发生变化
+
+## 36 · 训练结果：损失下降，参数确实发生变化
 
 固定随机种子，SGD 学习率 0.2；两条样本重复训练 300 步。
 
@@ -1000,8 +1490,10 @@ loss
 
 第一次更新的一个权重：0.08097 - 0.2 × (-0.05893) ≈ 0.09275
 
+**代码对应**：Notebook 单元 23；[train](code/train.py#L16)。
 
-## 25 · 同一个输入，训练前后的预测不同
+
+## 37 · 同一个输入，训练前后的预测不同
 
 训练改变参数；输入编码、模型结构和贪心选择规则保持相同。
 
@@ -1035,8 +1527,10 @@ loss
 
 你喜欢喝 → 牛奶 → <eos>
 
+**代码对应**：Notebook 单元 24；[generate](code/model.py#L73)。
 
-## 26 · eval 与 inference_mode 负责不同的事情
+
+## 38 · eval 与 inference_mode 负责不同的事情
 
 模式切换影响模块行为；梯度开关决定是否记录用于求导的运算。
 
@@ -1078,8 +1572,10 @@ with torch.inference_mode():
 
 推理时，两者配合使用。
 
+**代码对应**：Notebook 单元 24；[generate](code/model.py#L73)。
 
-## 27 · 保存与加载：恢复参数后再运行同一个模型
+
+## 39 · 保存与加载：恢复参数后再运行同一个模型
 
 权重、模型配置和 token ID 的对应关系，需要一起保存并正确恢复。
 
@@ -1105,8 +1601,10 @@ restored = load_checkpoint(path)
 
 实际核对：重新加载前后，相同输入得到相同 logits，贪心生成结果也相同。
 
+**代码对应**：Notebook 单元 25；[save_checkpoint](code/model.py#L97)。
 
-## 28 · 独立运行：训练、加载、生成
+
+## 40 · 独立运行：训练、加载、生成
 
 从仓库根目录运行两条命令，得到可保存、可重新加载的 Transformer 权重。
 
@@ -1139,3 +1637,5 @@ nn.LayerNorm / nn.Linear / nn.ReLU / 相加
 loss、梯度、生成
 
 CrossEntropyLoss / backward / step / generate
+
+**代码对应**：Notebook 单元 25；[main](code/infer.py#L13)。

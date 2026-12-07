@@ -6,7 +6,7 @@ ROWS = [
     ("dtype", "token ID 是整数，向量和权重是浮点数", "Python 列表保存元素；PyTorch 张量还带有 dtype、shape 和数值运算规则。", "张量与运算", "展示 long ID 与 float32 向量；ID 仅用于索引，不能直接当作语义大小。区分 Python list 的加法拼接与 Tensor 的逐元素加法。", "", "2"),
     ("index", "索引：取一条样本，或取最后一个位置", "冒号保留该轴，整数索引取出一项；生成时要保留 batch 维。", "张量与运算", "inputs 为 2×4，hidden 为 2×4×16。解释 ids[0]、ids[:,-1]、hidden[:,-1,:] 的轴变化；-1 表示最后一项。", "", "2"),
     ("multiply", "矩阵乘法与逐元素乘法", "@ 组合行与列，* 只将对应位置相乘；它们计算的是不同结果。", "张量与运算", "两组明确 2×2 矩阵，同时给出 @ 与 * 的结果。逐项算左上角，避免把 Attention 点积和 SwiGLU 门控乘法混淆。", "", "2"),
-    ("transpose", "转置：让 Q 与 K 的特征维相遇", "批量矩阵乘法保留前面的维度，最后两个维度按矩阵乘法规则计算。", "张量与运算", "以一个注意力头的 Q/K 为例：[B,T,d_h]=[2,4,8]，2 是 batch。K.transpose(-2,-1) 后为 [2,8,4]，结果 [2,4,4]。完整模型有两个头，合在一起为 [B,H,T,d_h]=[2,2,4,8]，每个头独立按相同规则计算。此页全1张量用于核对形状，实际Q/K由投影生成。", "", "2"),
+    ("transpose", "转置：对齐 Q/K 点积的特征维", "批量矩阵乘法保留前面的维度，最后两个维度按矩阵乘法规则计算。", "张量与运算", "以一个注意力头的 Q/K 为例：[B,T,d_h]=[2,4,8]，2 是 batch。K.transpose(-2,-1) 后为 [2,8,4]，结果 [2,4,4]。完整模型有两个头，合在一起为 [B,H,T,d_h]=[2,2,4,8]，每个头独立按相同规则计算。此页全1张量用于核对形状，实际Q/K由投影生成。", "", "2"),
     ("parameter", "参数：模型中需要被学习的张量", "nn.Parameter 赋给 nn.Module 的属性后，会被登记为模型参数。", "层与模型", "比较 Parameter 属性与普通 Tensor 属性；展示 named_parameters、requires_grad 和初始 grad=None。requires_grad=True 的普通张量也能求梯度，但不会仅凭这个标志自动注册到模型。", "", "2"),
     ("linear", "Linear：权重按 [输出宽度, 输入宽度] 存储", "nn.Linear(2,4) 把每个二维向量映射成四维向量，不改变前面的 batch 与时间轴。", "层与模型", "用第四课 W1 的转置设置 Linear.weight，bias=False。代码中的 weight=[4,2]，数学行向量计算为 u@weight.T；输出 [1,-1,-2,2]。", "", "2"),
     ("ffn", "第四课 FFN：同一组权重，得到同一结果", "升维、ReLU、下投影，对应 Linear、ReLU、Linear 三次调用。", "层与模型", "沿用 u=[1,-2]、W1=[2,4]、W2=[4,2]、零偏置；结果 [1,2]。样例 make_ffn 已在 no_grad 中载入相同矩阵，防止把默认随机初始化当成手算权重。", "", "2"),
@@ -31,12 +31,91 @@ ROWS = [
 ]
 
 
+FOUNDATIONS = [
+    ("pytorch_what", "Python、PyTorch 与 Transformer 的关系", "Python 是编程语言，PyTorch 是深度学习框架，Transformer 是用框架实现的模型架构。", "Python 与 PyTorch", "用三个层级区分语言、工具和架构。PyTorch通过import torch使用，提供张量计算、自动求导、神经网络层和优化器；模型结构和数据仍由程序定义。框架本身不等于训练好的大模型。", "", "2"),
+    ("pytorch_tools", "PyTorch 提供哪些工具", "张量保存与计算数据，nn 组织模型，Autograd 求梯度，optim 更新参数。", "Python 与 PyTorch", "按一条训练语句链解释torch.tensor、nn.Linear、loss.backward和torch.optim.SGD的职责。nn 是 torch.nn 的导入简称。前向由已定义的层和运算执行，Autograd记录关系并在反向求导。", "", "1"),
+    ("first_program", "运行第一段 PyTorch 程序", "终端负责启动 Python；Python 文件中的 import 加载已经安装的包。", "Python 与 PyTorch", "课前完成安装；课堂运行code/basics.py。区分终端里的python -m pip、python 文件路径和文件内部的Python语句。Notebook选择安装了torch的解释器，并按单元顺序执行。展示2×2张量加1的实际结果。", "", "2"),
+    ("syntax", "读一行代码：名字、属性、调用与关键字", "等号绑定名字，点号访问属性，括号执行调用，关键字参数说明本次调用的选项。", "Python 阅读基础", "逐项解释layer=nn.Linear(in_features=2,out_features=4,bias=False)。创建对象与执行layer(x)不同；layer.weight是属性，layer.parameters()是方法调用。True/False是布尔值。", "", "1"),
+    ("collections", "列表与字典：保存顺序，建立 token 到 ID 的对应", "列表按位置取元素；字典按键查值。模型中的 token ID 使用固定词表编号。", "Python 阅读基础", "tokens是有序字符串列表，token_to_id是字典。tokens[0]与token_to_id['我']分别表示序号索引与键查询。演示append、len和切片，得到[0,2,3]。此处已给出token边界，整段文本仍由model.encode处理。", "", "2"),
+    ("control_flow", "for、if 与缩进：逐项执行并判断停止条件", "for 遍历序列，if 判断条件；缩进决定哪些语句属于同一个代码块。", "Python 阅读基础", "遍历我/喜欢/喝/EOS；EOS时break跳出循环，未遇EOS才append。=赋值，==比较。range(3)产生0、1、2。把这些语法对应到训练步数循环和生成停止条件。", "", "2"),
+    ("functions", "函数：明确输入、处理与返回值", "def 定义一段可重复调用的计算；return 将结果交给调用它的位置。", "Python 阅读基础", "用tokens_to_ids(tokens,token_to_id)展示两个输入和一个返回列表；ids是函数内的局部变量，result接收返回值。不执行调用只定义函数，不会自动运行函数体。展示位置参数与关键字参数的同一次调用。", "", "2"),
+    ("returns", "返回多个结果：元组、解包与下划线", "一条调用可以返回多个对象；左侧用同样数量的名字分别接收。", "Python 阅读基础", "value_and_length返回(total,count)，使用total,count=...解包。a,b=Scaler等后续不混淆。context,_=attention中下划线也是普通变量名，习惯表示后续不用的返回项；need_weights=False时第二项为None。", "", "1"),
+    ("python_class", "类、实例与 self：每个对象保存自己的状态", "__init__ 初始化新实例，self 指向当前实例；方法读取这个实例保存的属性。", "Python 阅读基础", "Scaler(2)与Scaler(3)是两个对象，factor各自独立，apply(4)得到8与12。a.apply(4)调用时Python将a自动传给self。factor是普通整数属性，不是可训练参数。后续用nn.Module为层和参数增加注册管理。", "", "2"),
+    ("device", "读取张量信息与结果：shape、dtype、device", "shape 描述组织方式，dtype 描述元素类型，device 描述张量所在的计算设备。", "张量与运算", "课堂固定CPU。x.to('cpu')返回目标设备上的张量，应保留返回结果；模型.to(device)与输入.to(device)配套。item只适用于单元素张量，tolist转换为Python数值或嵌套列表；两者用于查看结果。", "", "1"),
+    ("axes", "dim 与 reshape：指定计算轴，重新组织形状", "dim 指定沿哪个轴计算；reshape 保持元素次序与总数，只改变形状。", "张量与运算", "x=[[1,2,3],[4,5,6]]。sum(dim=0)跨两行相加得[5,7,9]；sum(dim=1)每行求和得[6,15]；dim=-1表示最后一轴。reshape(-1)自动推算为6，reshape(3,2)保留元素顺序。区分索引-1、dim=-1和reshape里的-1。", "", "2"),
+    ("broadcast", "广播：同一组分量加到多行", "运算从最后一轴对齐形状；对应长度相同，或其中一个长度为 1，才能扩展计算。", "张量与运算", "x=[2,2]、offset=[2]，逐行加[10,20]得[[11,22],[13,24]]。广播不要求手动复制数据。连接位置向量[4,16]加到[2,4,16]，最左缺失轴视为1；不要把这种扩展解释成创建新的可学习参数。", "", "1"),
+]
+
+_rows = {r[0]: r for r in ROWS + FOUNDATIONS}
+ORDER = [
+    "opening", "pytorch_what", "pytorch_tools", "first_program", "syntax",
+    "collections", "control_flow", "functions", "returns", "python_class", "objects",
+    "tensor", "dtype", "device", "index", "axes", "broadcast", "multiply", "transpose",
+    "parameter", "linear", "ffn", "module", "embedding", "model", "forward", "block",
+    "mask", "inference", "generation", "targets", "loss", "backward", "step", "loop",
+    "training", "after", "modes", "save", "run",
+]
+TWO_MINUTES = {
+    "pytorch_what", "first_program", "collections", "control_flow", "functions", "python_class",
+    "tensor", "index", "axes", "multiply", "parameter", "linear", "module", "forward",
+    "inference", "targets", "loss", "loop", "block", "embedding",
+}
+ROWS = [_rows[k][:-1] + ("2" if k in TWO_MINUTES else "1",) for k in ORDER]
+
+# 源码定位由 AST 解析为实际行号，用于页脚、对照表与教案。
+SOURCE_LOCATIONS = {
+    "opening": ("code/model.py", "generate"),
+    "pytorch_what": ("code/basics.py", "first_program"),
+    "pytorch_tools": ("code/train.py", "train"),
+    "first_program": ("code/basics.py", "first_program"),
+    "syntax": ("code/examples.py", "TinyFFN.__init__"),
+    "collections": ("code/basics.py", "tokens_to_ids"),
+    "control_flow": ("code/basics.py", "collect_until_eos"),
+    "functions": ("code/basics.py", "tokens_to_ids"),
+    "returns": ("code/basics.py", "value_and_length"),
+    "python_class": ("code/basics.py", "Scaler"),
+    "objects": ("code/model.py", "TinyTransformer"),
+    "tensor": ("code/basics.py", "first_program"),
+    "dtype": ("code/model.py", "training_batch"),
+    "device": ("code/basics.py", "main"),
+    "index": ("code/model.py", "generate"),
+    "axes": ("code/basics.py", "axes_example"),
+    "broadcast": ("code/basics.py", "broadcast_example"),
+    "multiply": ("code/basics.py", "matrix_products"),
+    "transpose": ("code/basics.py", "matrix_products"),
+    "parameter": ("code/basics.py", "Example"),
+    "linear": ("code/examples.py", "make_ffn"),
+    "ffn": ("code/examples.py", "make_ffn"),
+    "module": ("code/examples.py", "TinyFFN"),
+    "embedding": ("code/model.py", "TinyTransformer.forward"),
+    "model": ("code/model.py", "TinyTransformer.__init__"),
+    "forward": ("code/model.py", "TinyTransformer.forward"),
+    "block": ("code/model.py", "Block.forward"),
+    "mask": ("code/model.py", "Block.forward"),
+    "inference": ("code/model.py", "generate"),
+    "generation": ("code/model.py", "generate"),
+    "targets": ("code/model.py", "training_batch"),
+    "loss": ("code/train.py", "train"),
+    "backward": ("code/examples.py", "gradient_example"),
+    "step": ("code/examples.py", "gradient_example"),
+    "loop": ("code/train.py", "train"),
+    "training": ("code/train.py", "train"),
+    "after": ("code/model.py", "generate"),
+    "modes": ("code/model.py", "generate"),
+    "save": ("code/model.py", "save_checkpoint"),
+    "run": ("code/infer.py", "main"),
+}
+
+
 def slides():
     return [dict(page=i, kind=r[0], title=r[1], subtitle=r[2], section=r[3],
-                 notes=r[4], example=r[5], minutes=int(r[6])) for i, r in enumerate(ROWS, 1)]
+                 notes=r[4], example=r[5], minutes=int(r[6]), source=SOURCE_LOCATIONS[r[0]])
+            for i, r in enumerate(ROWS, 1)]
 
 
 SOURCES = [
+    ("Python：控制流与函数", "https://docs.python.org/3/tutorial/controlflow.html"),
+    ("Python：类与实例", "https://docs.python.org/3/tutorial/classes.html"),
     ("PyTorch：张量", "https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html"),
     ("PyTorch：创建模型、训练、保存", "https://docs.pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html"),
     ("Linear：权重形状", "https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html"),

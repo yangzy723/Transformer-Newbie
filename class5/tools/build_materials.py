@@ -15,17 +15,20 @@ from layout import ROOT, Canvas, header, save_vector_pdf, validate_layout
 from model_pages import draw as draw_model
 from tensor_pages import draw as draw_tensor
 from training_pages import draw as draw_training
+from foundation_pages import draw as draw_foundation
+from alignment import attach_alignment, notebook_links, source_location
 
 
 def write_documents(items, canvases):
     transcript=["# 第五课：用 PyTorch 运行 Transformer\n",
-                "28 页，60 分钟。正文来自 PPT 的同一排版源；数值来自实际训练和推理。\n"]
+                f"{len(items)} 页，60 分钟讲授，完整跟练另留约20分钟。正文来自 PPT 的同一排版源；数值来自实际训练和推理。\n"]
     guide=["# 第五课逐页教案\n",
-           "28 页，60 分钟。配套 [Notebook](demo.ipynb) 与 [代码](code/model.py)。\n",
+           f"{len(items)} 页，60 分钟讲授。配套 [Notebook](demo.ipynb)、[语法与接口详解](python_pytorch_reference.md) 与 [代码](code/model.py)。\n",
            "## 课前准备\n",
            "在课前安装依赖并顺序执行 Notebook；课堂使用 CPU。准备两个窗口：PPT 和 Notebook。"
            "开场加载 assets/tiny_transformer.pt，训练部分另建随机参数模型。"
            "Notebook 用 trained 表示随课模型，用 model 表示正在学习、训练的模型。\n",
+           "本节的60分钟安排以讲解与教师演示为主；若学生逐行跟练，另留约20分钟。开场单元由教师提前运行，环境与路径准备不占用课堂讲解时间。新语法先运行短例，再到模型中定位相同写法。\n",
            "## 时间安排\n",
            "| 时间（分钟） | PPT | 内容 |\n|---|---|---|"]
     minute=0
@@ -38,14 +41,18 @@ def write_documents(items, canvases):
         excluded={item["title"],item["subtitle"],item["section"],"Transformer Newbie",
                   f"{item['page']:02d} / {len(items):02d}"}
         visible=[e["text"] for e in c.text_metrics
-                 if e["text"] not in excluded and not e["text"].startswith("TRANSFORMER  /")]
+                 if e["text"] not in excluded and not e["text"].startswith(("TRANSFORMER  /","Notebook "))]
         item["visible_text"]=visible
         item["formulas"]=getattr(c,"formulas",[])
         transcript += [f"\n## {item['page']:02d} · {item['title']}\n",item["subtitle"]+"\n"]
         transcript += [s+"\n" for s in visible]
         transcript += ["$$\n"+s+"\n$$\n" for s in item["formulas"]]
+        filename,qualified,line=source_location(item)
+        locator=f"Notebook 单元 {item['notebook_cell']}；[{qualified}]({filename}#L{line})。"
+        transcript.append("**代码对应**："+locator+"\n")
         guide += [f"\n## {item['page']:02d} · {item['title']}\n",
-                  f"**时长：{item['minutes']} 分钟。** "+item["notes"]+"\n"]
+                  f"**时长：{item['minutes']} 分钟。** "+item["notes"]+"\n",
+                  "**运行与定位**："+locator+"\n"]
     guide += ["\n## 课堂结果与讲解边界\n",
               "模型为 decoder-only 的 Pre-Norm 因果结构。ReLU FFN 与可学习位置表均为前课已讲结构；"
               "注意力由 nn.MultiheadAttention 完成，内部包含独立 Q/K/V 投影。"
@@ -67,22 +74,15 @@ def write_documents(items, canvases):
 
 
 def write_map(items):
-    import nbformat
-    notebook=nbformat.read(ROOT/"demo.ipynb",as_version=4)
-    mapping={};count=0;heading="";pages=[]
-    for cell in notebook.cells:
-        if cell.cell_type=="markdown":
-            match=re.search(r"^## (.+) · PPT ([0-9、]+)",cell.source,re.M)
-            heading=match.group(1) if match else ""
-            pages=[int(p) for p in match.group(2).split("、")] if match else []
-        elif cell.cell_type=="code":
-            count+=1
-            for p in pages:mapping[p]=f"单元 {count}：{heading}"
+    _,count=notebook_links()
     lines=["# 第五课知识与代码对照\n",
-           "14 个代码单元按授课顺序执行。模型定义在 code/model.py，FFN 算例在 code/examples.py。\n",
-           "| PPT | 知识 | Notebook |\n|---|---|---|"]
-    lines += [f"| {p['page']:02d} | {p['title']} | {mapping[p['page']]} |" for p in items]
+           f"{count} 个代码单元按授课顺序执行。每页页脚标注对应单元与源码行号；表中的源码列给出示例函数或完整模型中的对应入口。\n",
+           "| PPT | 知识 | Notebook | 源码定位 |\n|---|---|---|---|"]
+    for p in items:
+        filename,qualified,line=source_location(p)
+        lines.append(f"| {p['page']:02d} | {p['title']} | 单元 {p['notebook_cell']} | [{qualified}]({filename}#L{line}) |")
     lines += ["\n## 独立程序\n",
+              "- [basics.py](code/basics.py)：第一段程序、Python语法、维度、广播与矩阵运算。",
               "- [model.py](code/model.py)：词表、编码、Block、完整模型、生成、保存与加载。",
               "- [examples.py](code/examples.py)：第四课 FFN、Parameter 与标量梯度。",
               "- [train.py](code/train.py)：完整 SGD 训练循环。",
@@ -99,6 +99,7 @@ def build(slides_only=False):
         execute=runpy.run_path(str(ROOT.parent/"class4/tools/execute_notebook.py"))["execute"]
         execute(ROOT/"demo.ipynb")
     items=slides()
+    attach_alignment(items)
     deck=Presentation()
     deck.slide_width=Inches(13.333333)
     deck.slide_height=Inches(7.5)
@@ -113,14 +114,14 @@ def build(slides_only=False):
         canvas=Canvas(page)
         header(canvas,item,len(items))
         try:
-            handled=draw_model(canvas,item,report) or draw_tensor(canvas,item,report) or draw_training(canvas,item,report)
+            handled=draw_foundation(canvas,item,report) or draw_model(canvas,item,report) or draw_tensor(canvas,item,report) or draw_training(canvas,item,report)
             assert handled,item["kind"]
         except Exception:
             print(f"布局失败：{item['page']} {item['title']}",flush=True)
             raise
         page.notes_slide.notes_text_frame.text=(
             f"第五课 · 第{item['page']}页 · {item['minutes']}分钟\n\n"+item["notes"]+
-            "\n\n配套：demo.ipynb，knowledge_code_map.md。"+
+            f"\n\nNotebook 单元 {item['notebook_cell']}。源码：{item['source_label']}。\n配套：demo.ipynb，knowledge_code_map.md。"+
             "\n数值来源：assets/lesson_report.json。\n\n"+
             "\n".join(title+": "+url for title,url in SOURCES))
         canvas.image.save(previews/f"slide_{item['page']:02d}.png")
@@ -147,7 +148,7 @@ def build(slides_only=False):
     sheet.save(ROOT/"assets/slides_preview.jpg",quality=91)
     write_documents(items,canvases)
     write_map(items)
-    print("生成完成：28页 / 60分钟，文字与公式重叠检查通过。")
+    print(f"生成完成：{len(items)}页 / 60分钟，文字与公式重叠检查通过。")
 
 
 if __name__=="__main__":
