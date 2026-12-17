@@ -16,6 +16,8 @@ import torch.nn.functional as F
 torch.manual_seed(42)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+ROOT = Path(__file__).resolve().parent
+OUTPUT_DIR = ROOT / "outputs"
 
 batch_size = 32
 block_size = 128
@@ -37,9 +39,11 @@ dropout = 0.1
 # 2. Dataset
 # ==========================================
 
-data_path = Path("data/input.txt")
+data_path = ROOT / "data/input.txt"
 
 if not data_path.exists():
+
+    data_path.parent.mkdir(parents=True, exist_ok=True)
 
     url = (
         "https://raw.githubusercontent.com/"
@@ -758,15 +762,16 @@ checkpoint = {
     }
 }
 
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 torch.save(
     checkpoint,
-    "mini_gpt.pt"
+    OUTPUT_DIR / "mini_gpt.pt"
 )
 
-Path("generated.txt").write_text(
+(OUTPUT_DIR / "generated.txt").write_text(
     output,
     encoding="utf-8"
 )
 
 print("\nTraining finished.")
-print("Checkpoint saved to mini_gpt.pt")
+print("Checkpoint saved to", OUTPUT_DIR / "mini_gpt.pt")

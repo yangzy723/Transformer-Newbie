@@ -37,21 +37,22 @@
 
 ## 运行
 
-核心计算使用 Python 标准库：
+统一使用根目录 [environment.yml](../environment.yml) 定义的 `newbie` 环境，首次创建见[安装说明](../README.md)。核心计算使用 Python 标准库：
 
 ```bash
-python3 class4/code/lesson.py
-python3 class4/tools/check_experiments.py
+conda activate newbie
+python class4/code/lesson.py
+python class4/tools/check_experiments.py
 ```
 
-Notebook 最后一个单元用 PyTorch 对同参数 ReLU FFN 和 LayerNorm 作数值核对。未安装 torch 时跳过该单元，其余实验照常执行。
+Notebook 选择 `Python (newbie)` 内核。最后一个单元用 PyTorch 对同参数 ReLU FFN 和 LayerNorm 作数值核对；统一环境已包含 torch，无需另装。
 
 ## 重建
 
 制作工具复用第二、三课的字体测量、原生图形和矢量 PDF 导出，需保留完整仓库。
 
 ```bash
-python -m pip install -r class4/requirements-tools.txt
+conda activate newbie
 python class4/tools/build_materials.py
 python class4/tools/execute_notebook.py
 python class4/tools/check_materials.py

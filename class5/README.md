@@ -29,14 +29,16 @@
 
 ## 安装与运行
 
-在仓库根目录运行，Python 3.10 或更高版本：
+使用根目录 [environment.yml](../environment.yml) 定义的 `newbie` 环境，首次创建见[安装说明](../README.md)。在仓库根目录运行：
 
 ```bash
-python -m pip install -r class5/requirements.txt
+conda activate newbie
 python class5/code/basics.py
 python class5/code/infer.py --text 我喜欢喝
 python class5/code/infer.py --text 你喜欢喝
 ```
+
+Notebook 选择 `Python (newbie)` 内核并从第一个代码单元开始执行。统一环境已包含 JupyterLab、ipykernel 和课件制作依赖。
 
 默认加载随课权重，实际生成如下：
 
@@ -81,7 +83,7 @@ python class5/code/infer.py \
 制作课件需同时保留前几课的原生绘图工具和字体配置。
 
 ```bash
-python -m pip install -r class5/requirements-tools.txt
+conda activate newbie
 python class5/tools/build_materials.py
 python class5/tools/check_experiments.py
 python class5/tools/check_materials.py

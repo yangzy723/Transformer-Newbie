@@ -1,11 +1,15 @@
 
 import torch
 import torch.nn as nn
+from pathlib import Path
 
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
+OUTPUT_DIR = ROOT / "outputs"
 
 torch.manual_seed(42)
 
@@ -22,14 +26,14 @@ lr = 1e-3
 # ==================================
 
 train_dataset = datasets.MNIST(
-    root="./data",
+    root=str(DATA_DIR),
     train=True,
     download=True,
     transform=transforms.ToTensor()
 )
 
 test_dataset = datasets.MNIST(
-    root="./data",
+    root=str(DATA_DIR),
     train=False,
     download=True,
     transform=transforms.ToTensor()
@@ -177,9 +181,10 @@ print(f"Test Accuracy: {test_accuracy:.4%}")
 # 7. Save
 # ==================================
 
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 torch.save(
     model.state_dict(),
-    "mnist_cnn.pt"
+    OUTPUT_DIR / "mnist_cnn.pt"
 )
 
 print("Training finished.")

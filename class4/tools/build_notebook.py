@@ -291,7 +291,7 @@ def build(root):
         print('PyTorch FFN 输出',tensor_update.tolist())
         print('PyTorch 残差输出',(tensor_h+tensor_update).tolist())
     ''')
-    notebook=dict(cells=cells,metadata=dict(kernelspec=dict(display_name='Python 3',language='python',name='python3'),language_info=dict(name='python',version='3.11')),nbformat=4,nbformat_minor=5)
+    notebook=dict(cells=cells,metadata=dict(kernelspec=dict(display_name='Python (newbie)',language='python',name='newbie'),language_info=dict(name='python')),nbformat=4,nbformat_minor=5)
     path=root/'demo.ipynb';path.write_text(json.dumps(notebook,ensure_ascii=False,indent=1)+'\n')
     return path
 

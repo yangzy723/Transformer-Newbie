@@ -225,5 +225,5 @@ print("标准频率二维算例：", round(small_rope["score"], 4), round(small_
             cell.source += "\n\n**运行后核对**：" + link["result"] + "。"
     cells[0].source += "\n\n备课和复习可查看 [知识、公式与代码对照](knowledge_code_map.md)。"
     notebook = nbf.v4.new_notebook(cells=cells)
-    notebook.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python", "file_extension": ".py"}}
+    notebook.metadata = {"kernelspec": {"display_name": "Python (newbie)", "language": "python", "name": "newbie"}, "language_info": {"name": "python", "file_extension": ".py"}}
     nbf.write(notebook, root / "demo.ipynb")

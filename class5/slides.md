@@ -127,9 +127,9 @@ nn.Linear 就是 torch.nn.Linear。
 
 终端负责启动 Python；Python 文件中的 import 加载已经安装的包。
 
-终端：安装依赖，或启动一个 Python 文件
+终端：激活课程环境，启动一个 Python 文件
 
-python -m pip install -r class5/requirements.txt
+conda activate newbie
 
 python class5/code/basics.py
 
@@ -551,7 +551,7 @@ item() 取出单元素张量中的一个 Python 数值；tolist() 得到 Python 
 
 本课统一使用 CPU；迁移设备时，模型参数与参与运算的输入应放在相容设备上。
 
-**代码对应**：Notebook 单元 10；[main](code/basics.py#L69)。
+**代码对应**：Notebook 单元 10；[main](code/basics.py#L72)。
 
 
 ## 15 · 索引：取一条样本，或取最后一个位置
@@ -643,7 +643,7 @@ x.reshape(3,2)
 
 dim=-1 指最后一轴；索引 -1 取最后一项；reshape 中的 -1 表示自动推算。
 
-**代码对应**：Notebook 单元 12；[axes_example](code/basics.py#L48)。
+**代码对应**：Notebook 单元 12；[axes_example](code/basics.py#L51)。
 
 
 ## 17 · 广播：同一组分量加到多行
@@ -682,7 +682,7 @@ y = x + offset
 
 [2,4,16]
 
-**代码对应**：Notebook 单元 13；[broadcast_example](code/basics.py#L54)。
+**代码对应**：Notebook 单元 13；[broadcast_example](code/basics.py#L57)。
 
 
 ## 18 · 矩阵乘法与逐元素乘法
@@ -709,7 +709,7 @@ A = [[1,2], [3,4]]    B = [[5,6], [7,8]]
 
 Attention 的 QK 匹配用矩阵乘法；SwiGLU 的两路特征用逐元素乘法。
 
-**代码对应**：Notebook 单元 14；[matrix_products](code/basics.py#L60)。
+**代码对应**：Notebook 单元 14；[matrix_products](code/basics.py#L63)。
 
 
 ## 19 · 转置：对齐 Q/K 点积的特征维
@@ -752,7 +752,7 @@ batch 轴 2
 
 每个 query 与每个 key 一个分数
 
-**代码对应**：Notebook 单元 14；[matrix_products](code/basics.py#L60)。
+**代码对应**：Notebook 单元 14；[matrix_products](code/basics.py#L63)。
 
 
 ## 20 · 参数：模型中需要被学习的张量
@@ -786,7 +786,7 @@ list(example.named_parameters())
 model.parameters() 提供
 交给优化器的参数。
 
-**代码对应**：Notebook 单元 15；[Example](code/basics.py#L41)。
+**代码对应**：Notebook 单元 15；[Example](code/basics.py#L44)。
 
 
 ## 21 · Linear：权重按 [输出宽度, 输入宽度] 存储

@@ -22,14 +22,14 @@ def draw(c, item, r):
         code(c,["import torch","from torch import nn"],x=.95,y=5.89,w=5.05,size=20,line_h=.35)
         text(c,6.75,5.88,5.6,"nn 是导入后的简称：\nnn.Linear 就是 torch.nn.Linear。",20)
     elif k=="first_program":
-        label(c,.85,2.08,11.5,"终端：安装依赖，或启动一个 Python 文件")
-        code(c,["python -m pip install -r class5/requirements.txt",
+        label(c,.85,2.08,11.5,"终端：激活课程环境，启动一个 Python 文件")
+        code(c,["conda activate newbie",
                 "python class5/code/basics.py"],x=.95,y=2.65,w=11.35,size=19,line_h=.37)
         label(c,.85,3.65,6.0,"Python 文件或 Notebook 单元")
         code(c,["import torch","x = torch.tensor([[1., 2.], [3., 4.]])",
                 "print(x + 1)"],x=.95,y=4.22,w=6.8,size=19,line_h=.40)
         output(c,["tensor([[2., 3.],","        [4., 5.]])"],x=8.4,y=4.62,w=3.9,size=20,line_h=.40)
-        text(c,.9,6.18,11.5,"Notebook 中选择安装了 torch 的 Python 解释器，按从上到下的顺序运行单元。",19)
+        text(c,.9,6.18,11.5,"Notebook 选择 Python (newbie) 内核，按从上到下的顺序运行单元。",19)
     elif k=="syntax":
         code(c,["layer = nn.Linear(","    in_features=2, out_features=4, bias=False",
                 ")"],x=.95,y=2.15,w=11.35,size=22,line_h=.38)

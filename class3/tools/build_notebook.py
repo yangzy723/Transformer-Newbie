@@ -227,7 +227,7 @@ torch.testing.assert_close(rope_output[:-1], rope_future[:-1])
 练习见 [exercises.md](exercises.md)，公式与页码对应见 [knowledge_code_map.md](knowledge_code_map.md)。
 """)
     notebook=nbf.v4.new_notebook(cells=cells,metadata={
-        'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'},
+        'kernelspec':{'display_name':'Python (newbie)','language':'python','name':'newbie'},
         'language_info':{'name':'python'}})
     nbf.write(notebook,root/'demo.ipynb')
     return root/'demo.ipynb'

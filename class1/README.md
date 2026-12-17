@@ -40,16 +40,17 @@
 
 ## 代码怎么运行？
 
-只需 Python 3。所有命令在仓库根目录执行，**无需 pip 安装、网络、GPU 或模型下载**。
+主线代码只用 Python 标准库。统一环境首次创建后，课堂运行无需网络、GPU 或模型下载。所有命令在仓库根目录执行。
 
 ```bash
-python3 class1/code/lesson.py
-python3 class1/code/mask_demo.py
+conda activate newbie
+python class1/code/lesson.py
+python class1/code/mask_demo.py
 ```
 
-Windows 可将 `python3` 换成 `py -3`。第一条一次打印整条主线，第二条是独立的短遮罩演示。打开 [lesson.py](code/lesson.py) 时，`# %%` 将代码分成六段，可在 VS Code 中逐段运行。
+统一环境的创建方式见[根目录说明](../README.md)和 [environment.yml](../environment.yml)。`lesson.py` 一次打印整条主线，`mask_demo.py` 是独立的短遮罩演示。打开 [lesson.py](code/lesson.py) 时，`# %%` 将代码分成六段，可在 VS Code 中逐段运行。
 
-Notebook 的六个主线单元直接来自同一个脚本，没有隐藏的模型函数或路径初始化。已保留真实执行输出；在 VS Code/Jupyter 中选 Python 内核后可重新从头运行。查看缓存输出无需安装 Notebook 执行工具。
+Notebook 的六个主线单元直接来自同一个脚本，没有隐藏的模型函数或路径初始化。已保留真实执行输出；在 VS Code/Jupyter 中选 `Python (newbie)` 内核后可重新从头运行。查看缓存输出无需安装 Notebook 执行工具。
 
 ## 明确区分演示与完整模型
 
@@ -64,9 +65,9 @@ Notebook 的六个主线单元直接来自同一个脚本，没有隐藏的模�
 课堂不需要阅读 `tools/`。内容源是 [slides.json](slides.json)，主线代码源是 [lesson.py](code/lesson.py)。
 
 ```bash
-python -m pip install -r class1/requirements-tools.txt
+conda activate newbie
 python class1/tools/build_materials.py
 python class1/tools/execute_notebook.py
 ```
 
-第一条只为生成 PPT 和执行 Notebook 安装工具。重建会更新简明版 PPT、文字版、预览和 Notebook 模板，**不会写入旧 PPT**；随后执行 Notebook 可保存新输出。
+`newbie` 已包含生成 PPT 和执行 Notebook 的工具。重建会更新简明版 PPT、文字版、预览和 Notebook 模板，**不会写入旧 PPT**；随后执行 Notebook 可保存新输出。

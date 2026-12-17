@@ -44,12 +44,10 @@
 
 ## 环境与运行
 
-推荐 Python 3.11–3.13，CPU 即可。在仓库根目录执行：
+使用根目录 [environment.yml](../environment.yml) 创建的 `newbie` 环境，CPU 即可。在仓库根目录执行：
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r class2/requirements.txt
+conda activate newbie
 python class2/code/bpe_core.py
 python class2/code/worked_examples.py
 python class2/code/embeddings.py
@@ -61,7 +59,7 @@ python class2/code/input_pipeline.py
 python class2/tools/check_experiments.py
 ```
 
-已有项目虚拟环境时直接使用它。Windows 可用 `py -3 -m venv .venv`，随后用 `.venv\Scripts\python.exe` 运行脚本。Notebook 选择同一环境的内核。
+首次安装请按[根目录说明](../README.md)创建环境。macOS、Linux 和 Windows 均使用 `conda activate newbie`；Notebook 选择 `Python (newbie)` 内核。
 
 首次安装依赖需要网络；之后加载本地 tokenizer JSON 可离线运行，不下载模型权重。
 
@@ -82,7 +80,7 @@ python class2/tools/check_experiments.py
 ## 重建材料
 
 ```bash
-python -m pip install -r class2/requirements-tools.txt
+conda activate newbie
 python class2/tools/build_materials.py
 python class1/tools/execute_notebook.py class2/demo.ipynb
 ```

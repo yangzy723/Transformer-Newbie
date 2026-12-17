@@ -95,5 +95,5 @@ def build_simple_notebook(root):
         nbf.v4.new_markdown_cell("## 把代码放回完整架构\n\n真实 decoder-only 模型会加入位置信息，并使用含 Attention、FFN、残差和归一化的 Block；可以叠多层。本课脚本省略这些模块，不能直接称为完整 Transformer。训练会学习参数，生成不更新参数。\n\n检查：ID 和向量有什么区别？Attention 输出为何还不能直接当作 token？两次 Softmax 的对象有什么不同？完整训练另见 [optional/](optional/README.md)。"),
     ]
     nb = nbf.v4.new_notebook(cells=cells)
-    nb.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python", "file_extension": ".py"}}
+    nb.metadata = {"kernelspec": {"display_name": "Python (newbie)", "language": "python", "name": "newbie"}, "language_info": {"name": "python", "file_extension": ".py"}}
     nbf.write(nb, root / "demo.ipynb")

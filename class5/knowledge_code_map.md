@@ -17,13 +17,13 @@
 | 11 | 程序里的数据、参数与计算 | 单元 1 | [TinyTransformer](code/model.py#L51) |
 | 12 | 张量：把数字组织成可计算的数据 | 单元 9 | [first_program](code/basics.py#L6) |
 | 13 | token ID 是整数，向量和权重是浮点数 | 单元 9 | [training_batch](code/model.py#L28) |
-| 14 | 读取张量信息与结果：shape、dtype、device | 单元 10 | [main](code/basics.py#L69) |
+| 14 | 读取张量信息与结果：shape、dtype、device | 单元 10 | [main](code/basics.py#L72) |
 | 15 | 索引：取一条样本，或取最后一个位置 | 单元 11 | [generate](code/model.py#L73) |
-| 16 | dim 与 reshape：指定计算轴，重新组织形状 | 单元 12 | [axes_example](code/basics.py#L48) |
-| 17 | 广播：同一组分量加到多行 | 单元 13 | [broadcast_example](code/basics.py#L54) |
-| 18 | 矩阵乘法与逐元素乘法 | 单元 14 | [matrix_products](code/basics.py#L60) |
-| 19 | 转置：对齐 Q/K 点积的特征维 | 单元 14 | [matrix_products](code/basics.py#L60) |
-| 20 | 参数：模型中需要被学习的张量 | 单元 15 | [Example](code/basics.py#L41) |
+| 16 | dim 与 reshape：指定计算轴，重新组织形状 | 单元 12 | [axes_example](code/basics.py#L51) |
+| 17 | 广播：同一组分量加到多行 | 单元 13 | [broadcast_example](code/basics.py#L57) |
+| 18 | 矩阵乘法与逐元素乘法 | 单元 14 | [matrix_products](code/basics.py#L63) |
+| 19 | 转置：对齐 Q/K 点积的特征维 | 单元 14 | [matrix_products](code/basics.py#L63) |
+| 20 | 参数：模型中需要被学习的张量 | 单元 15 | [Example](code/basics.py#L44) |
 | 21 | Linear：权重按 [输出宽度, 输入宽度] 存储 | 单元 15 | [make_ffn](code/examples.py#L24) |
 | 22 | 第四课 FFN：同一组权重，得到同一结果 | 单元 16 | [make_ffn](code/examples.py#L24) |
 | 23 | 用 nn.Module 把层组织成一个模型 | 单元 16 | [TinyFFN](code/examples.py#L11) |

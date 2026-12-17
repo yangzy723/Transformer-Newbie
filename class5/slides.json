@@ -114,7 +114,7 @@
     "title": "运行第一段 PyTorch 程序",
     "subtitle": "终端负责启动 Python；Python 文件中的 import 加载已经安装的包。",
     "section": "Python 与 PyTorch",
-    "notes": "课前完成安装；课堂运行code/basics.py。区分终端里的python -m pip、python 文件路径和文件内部的Python语句。Notebook选择安装了torch的解释器，并按单元顺序执行。展示2×2张量加1的实际结果。",
+    "notes": "课前按根目录environment.yml创建newbie；课堂先conda activate newbie，再运行code/basics.py。区分终端命令、python文件路径和文件内部的Python语句。Notebook选择Python (newbie)内核，并从第一单元顺序执行。展示2×2张量加1的实际结果。",
     "example": "",
     "minutes": 2,
     "source": [
@@ -125,8 +125,8 @@
     "source_line": 6,
     "source_label": "basics.py:6 · first_program",
     "visible_text": [
-      "终端：安装依赖，或启动一个 Python 文件",
-      "python -m pip install -r class5/requirements.txt",
+      "终端：激活课程环境，启动一个 Python 文件",
+      "conda activate newbie",
       "python class5/code/basics.py",
       "Python 文件或 Notebook 单元",
       "import torch",
@@ -475,8 +475,8 @@
       "main"
     ],
     "notebook_cell": 10,
-    "source_line": 69,
-    "source_label": "basics.py:69 · main",
+    "source_line": 72,
+    "source_label": "basics.py:72 · main",
     "visible_text": [
       "x = torch.tensor([[1., 2.], [3., 4.]])",
       "x = x.to(\"cpu\")",
@@ -554,8 +554,8 @@
       "axes_example"
     ],
     "notebook_cell": 12,
-    "source_line": 48,
-    "source_label": "basics.py:48 · axes_example",
+    "source_line": 51,
+    "source_label": "basics.py:51 · axes_example",
     "visible_text": [
       "x = torch.tensor([[1, 2, 3], [4, 5, 6]])",
       "表达式",
@@ -591,8 +591,8 @@
       "broadcast_example"
     ],
     "notebook_cell": 13,
-    "source_line": 54,
-    "source_label": "basics.py:54 · broadcast_example",
+    "source_line": 57,
+    "source_label": "basics.py:57 · broadcast_example",
     "visible_text": [
       "x = torch.tensor([[1., 2.], [3., 4.]])",
       "offset = torch.tensor([10., 20.])",
@@ -627,8 +627,8 @@
       "matrix_products"
     ],
     "notebook_cell": 14,
-    "source_line": 60,
-    "source_label": "basics.py:60 · matrix_products",
+    "source_line": 63,
+    "source_label": "basics.py:63 · matrix_products",
     "visible_text": [
       "A = [[1,2], [3,4]]    B = [[5,6], [7,8]]",
       "矩阵乘法：A @ B",
@@ -657,8 +657,8 @@
       "matrix_products"
     ],
     "notebook_cell": 14,
-    "source_line": 60,
-    "source_label": "basics.py:60 · matrix_products",
+    "source_line": 63,
+    "source_label": "basics.py:63 · matrix_products",
     "visible_text": [
       "以一组单头 Q/K 为例：2 条样本，每条 4 个位置，每个匹配向量 8 维。",
       "Q",
@@ -695,8 +695,8 @@
       "Example"
     ],
     "notebook_cell": 15,
-    "source_line": 41,
-    "source_label": "basics.py:41 · Example",
+    "source_line": 44,
+    "source_label": "basics.py:44 · Example",
     "visible_text": [
       "class Example(nn.Module):",
       "    def __init__(self):",

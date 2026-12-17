@@ -76,7 +76,7 @@
 
 ## 04 · 运行第一段 PyTorch 程序
 
-**时长：2 分钟。** 课前完成安装；课堂运行code/basics.py。区分终端里的python -m pip、python 文件路径和文件内部的Python语句。Notebook选择安装了torch的解释器，并按单元顺序执行。展示2×2张量加1的实际结果。
+**时长：2 分钟。** 课前按根目录environment.yml创建newbie；课堂先conda activate newbie，再运行code/basics.py。区分终端命令、python文件路径和文件内部的Python语句。Notebook选择Python (newbie)内核，并从第一单元顺序执行。展示2×2张量加1的实际结果。
 
 **运行与定位**：Notebook 单元 2；[first_program](code/basics.py#L6)。
 
@@ -148,7 +148,7 @@
 
 **时长：1 分钟。** 课堂固定CPU。x.to('cpu')返回目标设备上的张量，应保留返回结果；模型.to(device)与输入.to(device)配套。item只适用于单元素张量，tolist转换为Python数值或嵌套列表；两者用于查看结果。
 
-**运行与定位**：Notebook 单元 10；[main](code/basics.py#L69)。
+**运行与定位**：Notebook 单元 10；[main](code/basics.py#L72)。
 
 
 ## 15 · 索引：取一条样本，或取最后一个位置
@@ -162,35 +162,35 @@
 
 **时长：2 分钟。** x=[[1,2,3],[4,5,6]]。sum(dim=0)跨两行相加得[5,7,9]；sum(dim=1)每行求和得[6,15]；dim=-1表示最后一轴。reshape(-1)自动推算为6，reshape(3,2)保留元素顺序。区分索引-1、dim=-1和reshape里的-1。
 
-**运行与定位**：Notebook 单元 12；[axes_example](code/basics.py#L48)。
+**运行与定位**：Notebook 单元 12；[axes_example](code/basics.py#L51)。
 
 
 ## 17 · 广播：同一组分量加到多行
 
 **时长：1 分钟。** x=[2,2]、offset=[2]，逐行加[10,20]得[[11,22],[13,24]]。广播不要求手动复制数据。连接位置向量[4,16]加到[2,4,16]，最左缺失轴视为1；不要把这种扩展解释成创建新的可学习参数。
 
-**运行与定位**：Notebook 单元 13；[broadcast_example](code/basics.py#L54)。
+**运行与定位**：Notebook 单元 13；[broadcast_example](code/basics.py#L57)。
 
 
 ## 18 · 矩阵乘法与逐元素乘法
 
 **时长：2 分钟。** 两组明确 2×2 矩阵，同时给出 @ 与 * 的结果。逐项算左上角，避免把 Attention 点积和 SwiGLU 门控乘法混淆。
 
-**运行与定位**：Notebook 单元 14；[matrix_products](code/basics.py#L60)。
+**运行与定位**：Notebook 单元 14；[matrix_products](code/basics.py#L63)。
 
 
 ## 19 · 转置：对齐 Q/K 点积的特征维
 
 **时长：1 分钟。** 以一个注意力头的 Q/K 为例：[B,T,d_h]=[2,4,8]，2 是 batch。K.transpose(-2,-1) 后为 [2,8,4]，结果 [2,4,4]。完整模型有两个头，合在一起为 [B,H,T,d_h]=[2,2,4,8]，每个头独立按相同规则计算。此页全1张量用于核对形状，实际Q/K由投影生成。
 
-**运行与定位**：Notebook 单元 14；[matrix_products](code/basics.py#L60)。
+**运行与定位**：Notebook 单元 14；[matrix_products](code/basics.py#L63)。
 
 
 ## 20 · 参数：模型中需要被学习的张量
 
 **时长：2 分钟。** 比较 Parameter 属性与普通 Tensor 属性；展示 named_parameters、requires_grad 和初始 grad=None。requires_grad=True 的普通张量也能求梯度，但不会仅凭这个标志自动注册到模型。
 
-**运行与定位**：Notebook 单元 15；[Example](code/basics.py#L41)。
+**运行与定位**：Notebook 单元 15；[Example](code/basics.py#L44)。
 
 
 ## 21 · Linear：权重按 [输出宽度, 输入宽度] 存储

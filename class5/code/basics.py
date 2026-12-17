@@ -37,6 +37,9 @@ class Scaler:
     def apply(self, value):
         return value * self.factor
 
+    def get_factor(self):
+        return self.factor
+
 
 class Example(nn.Module):
     def __init__(self):

@@ -3,6 +3,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 import argparse
+import sys
 import nbformat
 
 
@@ -23,6 +24,8 @@ def execute(path):
                 exec(compile(cell.source,str(path)+f':cell{count}','exec'),namespace)
             cell.execution_count=count
             cell.outputs=[nbformat.v4.new_output('stream',name='stdout',text=stream.getvalue())] if stream.getvalue() else []
+        notebook.metadata.kernelspec = dict(display_name='Python (newbie)', language='python', name='newbie')
+        notebook.metadata.setdefault('language_info', {})['version'] = sys.version.split()[0]
         nbformat.validate(notebook)
         nbformat.write(notebook,path)
     finally:os.chdir(original)

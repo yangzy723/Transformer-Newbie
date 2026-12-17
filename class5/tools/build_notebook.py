@@ -19,6 +19,7 @@ from content import slides
 def build():
     cells = [nb.v4.new_markdown_cell(
         "# 第五课：用 PyTorch 运行 Transformer\n\n"
+        "先按根目录 environment.yml 创建并激活 newbie，选择 Python (newbie) 内核，从第一个单元顺序运行。"
         "先阅读 Python 与 PyTorch 的短例，再运行 Transformer。CPU 运行，不下载模型；仓库已提供课堂训练权重。\n\n"
         "小模型由 Token / Position Embedding、一个 Pre-Norm 因果 Block、最终 Norm 和 LM Head 组成。"
         "固定词表为 `我、你、喜欢、喝、茶、牛奶、<eos>`，使用最长匹配编码。"
@@ -120,6 +121,7 @@ print("关键字参数调用:", same_result)
     section("元组、解包与下划线", "returns",
             "`return total, count` 返回一个包含两项的元组；`total, count = ...` 将两项分别绑定到两个名字。下划线也是普通名字，只是通常表示不用的结果。", inspect.getsource(value_and_length) + '''
 pair = value_and_length([0, 2, 3])
+print(pair)
 total, count = pair
 print("原返回值:", pair, "类型:", type(pair).__name__)
 print("解包后:", total, count)
@@ -132,6 +134,8 @@ a = Scaler(2)
 b = Scaler(3)
 print("各自的factor:", a.factor, b.factor)
 print("各自的输出:", a.apply(4), b.apply(4))
+c = Scaler(999)
+print("方法读取factor:", c.get_factor())
 ''')
     section("张量与类型", "tensor dtype", "Python 的嵌套列表可以表示数表；Tensor 提供类型、形状、批量数值运算和自动求导能力。ID 使用 long，向量使用 float32。", '''
         numbers = [[1.0, -2.0], [0.5, 0.2]]
@@ -145,6 +149,7 @@ print("各自的输出:", a.apply(4), b.apply(4))
         x = torch.tensor([[1., 2.], [3., 4.]])
         x = x.to("cpu")
         total = x.sum()
+        print("总和张量:", total)
         print("shape:", tuple(x.shape), "dtype:", x.dtype, "device:", x.device)
         print("张量标量:", total)
         print("Python数值:", total.item(), type(total.item()).__name__)
@@ -152,20 +157,24 @@ print("各自的输出:", a.apply(4), b.apply(4))
     ''')
     section("按轴索引与最后位置", "index", "冒号保留这个轴上的全部元素，整数索引选出一项并去掉这一轴。-1 在索引中表示最后一项。", '''
         inputs, targets = training_batch()
+        print("输入与目标:", inputs, targets)
         hidden = torch.zeros(2, 4, 16)
         print("第一条:", inputs[0])
         print("每条最后一个 ID:", inputs[:, -1])
         print("最后位置向量:", tuple(hidden[:, -1, :].shape))
+        print("切片保留位置轴:", tuple(hidden[:, -1:, :].shape))
     ''')
     section("dim 与 reshape", "axes",
             "dim 指定归约轴；dim=-1 指最后一轴。reshape 中的 -1 不是取最后一项，而是让 PyTorch 根据元素总数推算一个维度。reshape 不交换元素先后次序。", '''
         x = torch.tensor([[1, 2, 3], [4, 5, 6]])
         print("原矩阵:", x)
+        print("所有元素之和:", x.sum())
         print("dim=0跨行相加:", x.sum(dim=0))
         print("dim=1每行求和:", x.sum(dim=1))
         print("dim=-1:", x.sum(dim=-1))
         print("reshape(-1):", x.reshape(-1))
         print("reshape(3,2):", x.reshape(3, 2))
+        print("reshape(6,1):", x.reshape(6, 1))
     ''')
     section("广播与位置向量", "broadcast",
             "从末轴对齐，长度相同或其中一个为 1 的轴可以广播。offset=[2] 相当于 [1,2]，加到 x=[2,2] 的每行；Embedding 中位置向量沿 batch 轴使用同样的规则。", '''
@@ -364,7 +373,7 @@ print("参数:", [(name, tuple(p.shape)) for name, p in ffn.named_parameters()])
         print("python class5/code/infer.py --checkpoint class5/outputs/trained.pt --text 我喜欢喝")
     ''')
     notebook = nb.v4.new_notebook(cells=cells, metadata={
-        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "kernelspec": {"display_name": "Python (newbie)", "language": "python", "name": "newbie"},
         "language_info": {"name": "python", "version": sys.version.split()[0]},
     })
     nb.write(notebook, ROOT / "demo.ipynb")

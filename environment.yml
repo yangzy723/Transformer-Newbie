@@ -1,0 +1,25 @@
+name: newbie
+channels:
+  - defaults
+dependencies:
+  - python=3.13
+  - pip
+  - pip:
+      # Tensor operations, training and standalone vision examples.
+      - torch==2.14.1
+      - torchvision==0.29.1
+      - numpy>=1.26,<3
+      - tokenizers==0.22.2
+      # Notebook interface, kernel and execution.
+      - jupyterlab>=4.3,<5
+      - ipykernel>=6.29,<8
+      - nbformat>=5.10,<6
+      - nbclient>=0.10,<1
+      - jupyter-client>=8,<9
+      # Editable slides, PDF export, figures and repository checks.
+      - python-pptx>=1.0,<2
+      - matplotlib>=3.9,<4
+      - Pillow>=10,<13
+      - fonttools>=4.50,<5
+      - PyYAML>=6,<7
+      - packaging>=24,<27

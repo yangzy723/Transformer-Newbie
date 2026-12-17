@@ -1,6 +1,7 @@
 
 import math
 import time
+from pathlib import Path
 
 import torch
 import torch.nn as nn
@@ -8,6 +9,7 @@ import torch.nn as nn
 torch.manual_seed(42)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+OUTPUT_DIR = Path(__file__).resolve().parent / "outputs"
 
 # ==========================================
 # 1. Hyperparameters
@@ -357,9 +359,10 @@ with torch.no_grad():
 # 9. Save Model
 # ==========================================
 
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 torch.save(
     model.state_dict(),
-    "attention_model.pt"
+    OUTPUT_DIR / "attention_model.pt"
 )
 
 print("\nTraining finished.")

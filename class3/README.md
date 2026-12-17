@@ -45,10 +45,10 @@ Notebook先准备环境，再在第4页运行“残差加法”演示。两个�
 
 ## 运行
 
-已有第二课的环境可直接使用。新环境先安装依赖，之后实验只读本地配置、CPU运行。
+与前两课共用根目录 [environment.yml](../environment.yml) 定义的 `newbie` 环境。首次创建见[安装说明](../README.md)，之后实验只读本地配置、CPU运行。
 
 ```bash
-python -m pip install -r class3/requirements.txt
+conda activate newbie
 python class3/code/review.py
 python class3/code/attention.py
 python class3/code/experiments.py
@@ -64,7 +64,7 @@ python class3/tools/check_experiments.py
 ## 重建课件
 
 ```bash
-python -m pip install -r class3/requirements-tools.txt
+conda activate newbie
 python class3/tools/build_materials.py
 python class1/tools/execute_notebook.py class3/demo.ipynb
 ```

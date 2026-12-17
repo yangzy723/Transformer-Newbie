@@ -1,10 +1,14 @@
 import torch
 import torch.nn as nn
+from pathlib import Path
 
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
+OUTPUT_DIR = ROOT / "outputs"
 
 # 1. Hyperparameters
 batch_size = 128
@@ -13,14 +17,14 @@ lr = 1e-3
 
 # 2. Dataset
 train_dataset = datasets.MNIST(
-    root="./data",
+    root=str(DATA_DIR),
     train=True,
     download=True,
     transform=transforms.ToTensor()
 )
 
 test_dataset = datasets.MNIST(
-    root="./data",
+    root=str(DATA_DIR),
     train=False,
     download=True,
     transform=transforms.ToTensor()
@@ -109,6 +113,7 @@ for epoch in range(epochs):
     )
 
 # 8. Save model
-torch.save(model.state_dict(), "mnist_mlp.pt")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+torch.save(model.state_dict(), OUTPUT_DIR / "mnist_mlp.pt")
 
 print("Training finished.")

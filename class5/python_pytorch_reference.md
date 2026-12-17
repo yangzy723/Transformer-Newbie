@@ -22,16 +22,17 @@ Transformer 是模型架构。程序决定这些层的组合方式；训练决�
 以下命令在仓库根目录的终端运行：
 
 ```bash
-python -m pip install -r class5/requirements.txt
+conda env create -f environment.yml
+conda activate newbie
+python -m ipykernel install --user --name newbie --display-name "Python (newbie)"
 python class5/code/basics.py
 ```
 
-第一条命令把依赖安装到当前 `python` 对应的环境，第二条命令让这个解释器执行文件。`import torch` 是写在 Python 文件或 Notebook 单元内部的语句，用来加载安装好的包。
+`conda env create` 创建 `newbie` 并安装仓库声明的全部依赖；`conda activate newbie` 让当前终端使用这个环境中的 Python；`ipykernel install` 把它注册为 Notebook 内核。已有环境只需激活；更新依赖时运行 `conda env update -n newbie -f environment.yml`。`import torch` 是写在 Python 文件或 Notebook 单元内部的语句，用来加载安装好的包。
 
-使用 Notebook 时，在编辑器或 Jupyter 中打开 `class5/demo.ipynb`，选择已安装这些依赖的 Python 内核，然后从上到下执行。需要本地 Jupyter 界面时，可另安装并启动：
+使用 Notebook 时，在编辑器或 Jupyter 中打开 `class5/demo.ipynb`，选择 `Python (newbie)` 内核，然后从第一个单元开始顺序执行。JupyterLab 已包含在统一环境中，激活后直接启动：
 
 ```bash
-python -m pip install jupyterlab
 python -m jupyterlab class5/demo.ipynb
 ```
 

@@ -34,7 +34,7 @@ ROWS = [
 FOUNDATIONS = [
     ("pytorch_what", "Python、PyTorch 与 Transformer 的关系", "Python 是编程语言，PyTorch 是深度学习框架，Transformer 是用框架实现的模型架构。", "Python 与 PyTorch", "用三个层级区分语言、工具和架构。PyTorch通过import torch使用，提供张量计算、自动求导、神经网络层和优化器；模型结构和数据仍由程序定义。框架本身不等于训练好的大模型。", "", "2"),
     ("pytorch_tools", "PyTorch 提供哪些工具", "张量保存与计算数据，nn 组织模型，Autograd 求梯度，optim 更新参数。", "Python 与 PyTorch", "按一条训练语句链解释torch.tensor、nn.Linear、loss.backward和torch.optim.SGD的职责。nn 是 torch.nn 的导入简称。前向由已定义的层和运算执行，Autograd记录关系并在反向求导。", "", "1"),
-    ("first_program", "运行第一段 PyTorch 程序", "终端负责启动 Python；Python 文件中的 import 加载已经安装的包。", "Python 与 PyTorch", "课前完成安装；课堂运行code/basics.py。区分终端里的python -m pip、python 文件路径和文件内部的Python语句。Notebook选择安装了torch的解释器，并按单元顺序执行。展示2×2张量加1的实际结果。", "", "2"),
+    ("first_program", "运行第一段 PyTorch 程序", "终端负责启动 Python；Python 文件中的 import 加载已经安装的包。", "Python 与 PyTorch", "课前按根目录environment.yml创建newbie；课堂先conda activate newbie，再运行code/basics.py。区分终端命令、python文件路径和文件内部的Python语句。Notebook选择Python (newbie)内核，并从第一单元顺序执行。展示2×2张量加1的实际结果。", "", "2"),
     ("syntax", "读一行代码：名字、属性、调用与关键字", "等号绑定名字，点号访问属性，括号执行调用，关键字参数说明本次调用的选项。", "Python 阅读基础", "逐项解释layer=nn.Linear(in_features=2,out_features=4,bias=False)。创建对象与执行layer(x)不同；layer.weight是属性，layer.parameters()是方法调用。True/False是布尔值。", "", "1"),
     ("collections", "列表与字典：保存顺序，建立 token 到 ID 的对应", "列表按位置取元素；字典按键查值。模型中的 token ID 使用固定词表编号。", "Python 阅读基础", "tokens是有序字符串列表，token_to_id是字典。tokens[0]与token_to_id['我']分别表示序号索引与键查询。演示append、len和切片，得到[0,2,3]。此处已给出token边界，整段文本仍由model.encode处理。", "", "2"),
     ("control_flow", "for、if 与缩进：逐项执行并判断停止条件", "for 遍历序列，if 判断条件；缩进决定哪些语句属于同一个代码块。", "Python 阅读基础", "遍历我/喜欢/喝/EOS；EOS时break跳出循环，未遇EOS才append。=赋值，==比较。range(3)产生0、1、2。把这些语法对应到训练步数循环和生成停止条件。", "", "2"),

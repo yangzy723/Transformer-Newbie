@@ -7,13 +7,13 @@
 在仓库根目录运行：
 
 ```bash
-python -m pip install -r class1/optional/requirements.txt
+conda activate newbie
 python class1/optional/tiny_transformer.py --steps 200
 python class1/optional/attention_demo.py --causal
 python class1/optional/check_demo.py
 ```
 
-已有本次项目 `.venv` 的同学可用 `.venv/bin/python` 直接执行，无需再次安装。
+依赖已包含在根目录的 [newbie 环境](../../environment.yml)中；首次创建见[安装说明](../../README.md)。
 
 - [tiny_transformer.py](tiny_transformer.py)：1 层、2 头、D=32 的完整模型，包含可学习的 token/位置向量、因果 Attention、FFN、残差、LayerNorm。
 - [advanced_demo.ipynb](advanced_demo.ipynb)：上一版高级 Notebook，保留真实训练输出。
